@@ -1,0 +1,46 @@
+% Preamble of the patch documentation (style of projects/wave_forcing/reports/preamble.tex)
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage[margin=2.0cm]{geometry}
+\usepackage{booktabs,tabularx,array}
+\usepackage[table]{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\usepackage[htt]{hyphenat}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{3pt}\setlength{\parindent}{0pt}
+\emergencystretch=3em
+\captionsetup{font=small,labelfont=bf}
+
+% --- colours ---------------------------------------------------------------
+\definecolor{okc}{HTML}{1baf7a}  \definecolor{warnc}{HTML}{eda100}
+\definecolor{badc}{HTML}{e34948} \definecolor{infoc}{HTML}{2a78d6}
+\definecolor{old}{HTML}{fbe3e3}  \definecolor{new}{HTML}{dff3e8}   % changed lines: left / right
+\definecolor{pad}{HTML}{f4f4f4}  \definecolor{chg}{HTML}{8a1c1c}   % empty filler / changed characters
+\definecolor{cmt}{HTML}{6b6b6b}  \definecolor{lno}{HTML}{9a9a9a}   % Fortran comments / line numbers
+\definecolor{frame}{HTML}{2a3f6b}
+
+% --- macros ----------------------------------------------------------------
+\newcommand{\nml}[1]{\texttt{\detokenize{#1}}}                       % namelist / code names
+\newcommand{\src}[1]{\texttt{\detokenize{#1}}}                       % file path (NEMO 4.2.3)
+\newcommand{\CONF}{\textcolor{badc}{\textbf{CONFIRMED}}}
+\newcommand{\PLAU}{\textcolor{warnc}{\textbf{PLAUSIBLE}}}
+
+% side-by-side code box, filled by tools/diff2tex.py
+\newlength{\cw}\setlength{\cw}{0.445\linewidth}
+\newtcolorbox{codebox}[1]{enhanced, colback=white, colframe=frame, boxrule=0.5pt, arc=1.5pt,
+  left=3pt, right=3pt, top=2pt, bottom=2pt, fonttitle=\small\ttfamily, coltitle=white,
+  title={#1}, fontupper=\scriptsize\ttfamily, before skip=4pt, after skip=6pt}
+
+% header of one item: ID, title, status, basis, files, when it acts (commit: git log --grep '^ID:')
+\newcommand{\patchitem}[6]{%
+  \subsection{#1: #2}\label{item:#1}
+  \begin{tabularx}{\linewidth}{@{}>{\bfseries\small}l>{\small}X@{}}
+  Status & #3 \\ Basis & #4 \\ Files & #5 \\ Acts when & #6 \\
+  \end{tabularx}\par\smallskip}

@@ -1,0 +1,56 @@
+\documentclass[10pt,a4paper]{article}
+\input{preamble}
+\title{The wave interface of NEMO 4.2.3:\\ bug fixes and forced-mode extensions}
+\author{Mathurin Choblet}
+\date{\today}
+\begin{document}
+\maketitle
+\tableofcontents
+
+\section{Introduction}
+NEMO can take wave information either from a coupled wave model (OASIS) or, in forced mode, from files.
+This document describes the changes made to the wave interface of NEMO 4.2.3 for Black Sea runs
+forced with wave fields. Part~I fixes bugs. Part~II lets options that so far worked only in coupled mode read
+their field from a file, as the other wave options already do.
+
+\paragraph{Baseline.} NEMO 4.2.3 as released (tag \texttt{4.2.3}, commit \texttt{2bc5a95a} of
+\url{https://forge.nemo-ocean.eu/nemo/nemo.git}). Every change is one commit in the repository
+\texttt{nemo4.2.3-wave}, and \texttt{tools/upstream\_patch.sh} writes it as a patch against that tag.
+Finding IDs (W01, W02, \dots) are those of the wave-interface review (\texttt{knowledge/findings.md}).
+
+\paragraph{How to read the code boxes.} Each box shows one place in one file: NEMO 4.2.3 on the left, the patched code
+on the right, with the line numbers of each file. Changed lines are shaded and changed characters are in bold.
+The boxes are generated from the repository diff, not typed by hand. Each item states whether it rests on code
+logic or on the literature. \CONF{} means the defect follows from the code alone, \PLAU{} means it depends on an
+external convention or needs a model run to confirm.
+
+\part{Bug fixes}\label{part:bugs}
+% items are added here in the order they are approved: \input{items/W02}
+\emph{No item yet.}
+
+\part{Forced-mode extensions}\label{part:ext}
+% \input{items/E1}
+\emph{No item yet.}
+
+\appendix
+\section{Items not applied}\label{app:deferred}
+Items reviewed and deferred or rejected, with the reason (see also \texttt{STATUS.md}).
+
+\emph{None yet.}
+
+\section{Known limitations documented without a code change}\label{app:limits}
+\emph{None yet.}
+
+\section{NEMO 5.0.2: bugs not present in 4.2.3}\label{app:nemo5}
+To be fixed separately (\texttt{NEMO5\_BACKLOG.md}). W01: with \nml{ln_breivikFV_2016} the Stokes drift profile has the
+wrong sign and magnitude (\src{SBC/sbcwave.F90:160-176}). W19: coupled \nml{ln_zdfswm} uses \nml{wnum} without allocating it.
+W05: the RK3 Bernoulli $v$-term uses \nml{r1_e1u} instead of \nml{r1_e2v}. W13: \nml{ln_vortex_force} without
+\nml{ln_sdw} reads the unallocated \nml{wsd}.
+
+\section{Using the patched code}\label{app:use}
+\emph{Filled at the first deployment: building with a configuration's MY\_SRC, new namelist entries.}
+
+\section*{Acknowledgements}
+The review of the NEMO wave code, the drafting of the patches and of this document were assisted by
+Claude (Anthropic). Every change was reviewed and approved by the author before it was committed.
+\end{document}

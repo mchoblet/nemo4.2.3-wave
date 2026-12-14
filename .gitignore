@@ -1,0 +1,12 @@
+# LaTeX build files (the PDF is tracked)
+doc/*.aux
+doc/*.log
+doc/*.out
+doc/*.toc
+doc/*.fls
+doc/*.fdb_latexmk
+doc/*.synctex.gz
+# merge leftovers, upstream export
+*.conflict
+*.orig
+upstream/
