@@ -16,7 +16,9 @@ their field from a file, as the other wave options already do.
 \paragraph{Baseline.} NEMO 4.2.3 as released (tag \texttt{4.2.3}, commit \texttt{2bc5a95a} of
 \url{https://forge.nemo-ocean.eu/nemo/nemo.git}). Every change is one commit in the repository
 \texttt{nemo4.2.3-wave}, and \texttt{tools/upstream\_patch.sh} writes it as a patch against that tag.
-Finding IDs (W01, W02, \dots) are those of the wave-interface review (\texttt{knowledge/findings.md}).
+Items are numbered in the order they were made: W01, W02, \dots{} for bug fixes and E01, E02, \dots{} for extensions.
+The file \texttt{STATUS.md} maps each item to the finding of the earlier review of the wave code, which used another numbering.
+Every modified Fortran line carries the comment \texttt{!~M.C.~W01} (or the ID of its item).
 
 \paragraph{How to read the code boxes.} Each box shows one place in one file: NEMO 4.2.3 on the left, the patched code
 on the right, with the line numbers of each file. Changed lines are shaded and changed characters are in bold.
@@ -25,8 +27,8 @@ logic or on the literature. \CONF{} means the defect follows from the code alone
 external convention or needs a model run to confirm.
 
 \part{Bug fixes}\label{part:bugs}
-% items are added here in the order they are approved: \input{items/W02}
-\emph{No item yet.}
+% items are added here in the order they are approved
+\input{items/W01}
 
 \part{Forced-mode extensions}\label{part:ext}
 % \input{items/E1}
@@ -42,10 +44,10 @@ Items reviewed and deferred or rejected, with the reason (see also \texttt{STATU
 \emph{None yet.}
 
 \section{NEMO 5.0.2: bugs not present in 4.2.3}\label{app:nemo5}
-To be fixed separately (\texttt{NEMO5\_BACKLOG.md}). W01: with \nml{ln_breivikFV_2016} the Stokes drift profile has the
-wrong sign and magnitude (\src{SBC/sbcwave.F90:160-176}). W19: coupled \nml{ln_zdfswm} uses \nml{wnum} without allocating it.
-W05: the RK3 Bernoulli $v$-term uses \nml{r1_e1u} instead of \nml{r1_e2v}. W13: \nml{ln_vortex_force} without
-\nml{ln_sdw} reads the unallocated \nml{wsd}.
+To be fixed separately (\texttt{NEMO5\_BACKLOG.md}; IDs of the earlier review).
+With \nml{ln_breivikFV_2016} the Stokes drift profile has the wrong sign and magnitude (review W01, \src{SBC/sbcwave.F90:160-176}).
+Coupled \nml{ln_zdfswm} uses \nml{wnum} without allocating it (W19). The RK3 Bernoulli $v$-term uses \nml{r1_e1u} instead of
+\nml{r1_e2v} (W05). \nml{ln_vortex_force} without \nml{ln_sdw} reads the unallocated \nml{wsd} (W13).
 
 \section{Using the patched code}\label{app:use}
 \emph{Filled at the first deployment: building with a configuration's MY\_SRC, new namelist entries.}

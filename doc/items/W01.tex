@@ -1,0 +1,23 @@
+\patchitem{W01}{the wave stress modification is applied at every time step}
+  {\CONF{} (code logic)}
+  {NEMO time stepping of the surface fluxes; one correction $\tau_{oc}=\tilde\tau\,\tau_a$ (Breivik et al.\ 2015, Eq.~34)}
+  {\src{SBC/sbcmod.F90} (also in MY\_SRC \src{METEO/sbcmod.F90})}
+  {\nml{ln_tauoc} or \nml{ln_taw} with \nml{nn_fsbc}${}>1$. The Black Sea runs use \nml{nn_fsbc}${}=1$ and are unchanged.}
+
+\paragraph{Problem.} The forcing (bulk, ABL, flux or coupled) recomputes \nml{utau}, \nml{vtau} and \nml{taum} only when
+\mbox{\nml{MOD(kt-1,nn_fsbc)==0}}, but the wave correction is applied at every step. Between two updates it therefore acts on
+an already corrected stress: $\tau\,r^n$ with \nml{ln_tauoc} ($r=\tau_{oc}/\tau_a$), $\tau-n(\tau_{aw}-\tau_{wo})$ with
+\nml{ln_taw}. For $r=0.9$ and \nml{nn_fsbc}${}=3$ the ocean gets on average $0.81\,\tau_a$ instead of $0.9\,\tau_a$.
+
+Between updates the stress is held, not set to zero:
+\begin{itemize}[leftmargin=1.5em]
+\item the arrays are \nml{SAVE} module variables (\src{SBC/sbc_oce.F90:106,111});
+\item the bulk routine is called at every step but writes them only inside the \nml{MOD} condition (\src{SBC/sbcblk.F90:544-581});
+\item the momentum equation uses $\tfrac12(\nml{utau_b}+\nml{utau})$ at every step (\src{DYN/dynzdf.F90:309}).
+\end{itemize}
+The manual describes the same: fluxes computed every \nml{nn_fsbc} steps (NEMO 4.2.0 manual, p.~74).
+
+\paragraph{Fix.} Apply the correction only when the stress has just been recomputed, with the condition the forcing
+routines use. The coupled interface asks for exactly this: the stress ``need[s] to be reset before each call of the
+ice/fsbc'' (\src{SBC/sbccpl.F90:1319-1321}).
+\input{generated/W01}

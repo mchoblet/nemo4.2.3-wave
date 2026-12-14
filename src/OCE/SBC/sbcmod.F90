@@ -447,7 +447,9 @@ CONTAINS
       END SELECT
       IF( ln_mixcpl )          CALL sbc_cpl_rcv   ( kt, nn_fsbc, nn_ice, Kbb, Kmm )  ! forced-coupled mixed formulation after forcing
       !
-      IF( ln_wave .AND. ln_tauoc ) THEN            ! Wave stress reduction
+      ! M.C. W01: the forcing (blk, abl, flx, cpl) recomputes utau, vtau, taum only when MOD(kt-1,nn_fsbc)==0 and they
+      ! M.C. W01: keep their value in between, so modifying them at every step compounded the change (tau*r**n)
+      IF( ln_wave .AND. ln_tauoc .AND. MOD( kt-1, nn_fsbc ) == 0 ) THEN   ! Wave stress reduction   ! M.C. W01
          DO_2D( 0, 0, 0, 0)
             utau(ji,jj) = utau(ji,jj) * ( tauoc_wave(ji,jj) + tauoc_wave(ji-1,jj) ) * 0.5_wp
             vtau(ji,jj) = vtau(ji,jj) * ( tauoc_wave(ji,jj) + tauoc_wave(ji,jj-1) ) * 0.5_wp
@@ -461,7 +463,7 @@ CONTAINS
          IF( kt == nit000 )   CALL ctl_warn( 'sbc: You are subtracting the wave stress to the ocean.',   &
             &                                'If not requested select ln_tauoc=.false.' )
          !
-      ELSEIF( ln_wave .AND. ln_taw ) THEN                  ! Wave stress reduction
+      ELSEIF( ln_wave .AND. ln_taw .AND. MOD( kt-1, nn_fsbc ) == 0 ) THEN   ! Wave stress reduction   ! M.C. W01
          utau(:,:) = utau(:,:) - tawx(:,:) + twox(:,:)
          vtau(:,:) = vtau(:,:) - tawy(:,:) + twoy(:,:)
          CALL lbc_lnk( 'sbcwave', utau, 'U', -1._wp )
