@@ -33,10 +33,12 @@
 \newcommand{\PLAU}{\textcolor{warnc}{\textbf{PLAUSIBLE}}}
 
 % side-by-side code box, filled by tools/diff2tex.py
-\newlength{\cw}\setlength{\cw}{0.445\linewidth}
+\newlength{\cw}   % code column width, set from the box's inner width
 \newtcolorbox{codebox}[1]{enhanced, colback=white, colframe=frame, boxrule=0.5pt, arc=1.5pt,
   left=3pt, right=3pt, top=2pt, bottom=2pt, fonttitle=\small\ttfamily, coltitle=white,
-  title={#1}, fontupper=\scriptsize\ttfamily, before skip=4pt, after skip=6pt}
+  title={#1}, fontupper=\scriptsize\ttfamily\frenchspacing, before skip=4pt, after skip=6pt,
+  before upper={\setlength{\cw}{\dimexpr(\linewidth-8pt)/2\relax}}}
+\newcommand{\lno}[1]{\makebox[1.9em][r]{\color{lno}#1}\hspace{4pt}}   % line number inside a code cell
 
 % header of one item: ID, title, status, basis, files, when it acts (commit: git log --grep '^ID:')
 \newcommand{\patchitem}[6]{%

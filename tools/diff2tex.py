@@ -10,7 +10,7 @@ Common indentation of a hunk is removed and long lines are wrapped (continuation
 import argparse, difflib, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WIDTH = 60          # characters per side (\scriptsize mono, two columns on A4 with 2 cm margins)
+WIDTH = 54          # characters per side: scriptsize mono in a column of half the box width (doc/preamble.tex)
 CONTEXT = 3
 
 
@@ -43,7 +43,8 @@ def render(line, marks):
     cs = comment_start(line)
     segs, i = [], 0
     while True:
-        chunk = line[i:i + WIDTH]
+        w = WIDTH if i == 0 else WIDTH - 2      # room for the continuation hook
+        chunk = line[i:i + w]
         parts, cur, cur_style = [], '', None
         for j, c in enumerate(chunk):
             k = i + j
@@ -59,7 +60,7 @@ def render(line, marks):
             if 'b' in st: t = r'\textbf{\textcolor{chg}{' + t + '}}'
             s += t
         segs.append(s)
-        i += WIDTH
+        i += w
         if i >= len(line): break
     return segs or ['']
 
@@ -96,12 +97,25 @@ def rows(h):
         dels, adds = [], []
         while i < len(L) and L[i][0] == '-': dels.append(L[i][1]); i += 1
         while i < len(L) and L[i][0] == '+': adds.append(L[i][1]); i += 1
-        for k in range(max(len(dels), len(adds))):
-            left = (a, dels[k], '-') if k < len(dels) else (None, None, '-')
-            right = (b, adds[k], '+') if k < len(adds) else (None, None, '+')
-            if k < len(dels): a += 1
-            if k < len(adds): b += 1
-            out.append((left, right))
+        # pair each removed line with the most similar added line (order kept); the rest stand alone
+        pairs, j0 = [], 0
+        for d in dels:
+            best, bj = 0.5, None
+            for j in range(j0, len(adds)):
+                r = difflib.SequenceMatcher(None, d.strip(), adds[j].strip(), autojunk=False).ratio()
+                if r > best: best, bj = r, j
+            pairs.append(bj)
+            if bj is not None: j0 = bj + 1
+        j = 0
+        for k, d in enumerate(dels):
+            while pairs[k] is not None and j < pairs[k]:          # added lines before the partner
+                out.append(((None, None, '-'), (b, adds[j], '+'))); b += 1; j += 1
+            if pairs[k] is None:
+                out.append(((a, d, '-'), (None, None, '+'))); a += 1
+            else:
+                out.append(((a, d, '-'), (b, adds[j], '+'))); a += 1; b += 1; j += 1
+        while j < len(adds):
+            out.append(((None, None, '-'), (b, adds[j], '+'))); b += 1; j += 1
     return out
 
 
@@ -127,13 +141,13 @@ def box(path, h, n, ntot):
             ta_s = (r'$\hookrightarrow$' if k and k < len(sa) else '') + (sa[k] if k < len(sa) else '')
             tb_s = (r'$\hookrightarrow$' if k and k < len(sb) else '') + (sb[k] if k < len(sb) else '')
             cell = lambda c: (r'\cellcolor{' + c + '}') if c else ''
-            body.append(f'{cell(ca)}{na} & {cell(ca)}{ta_s} & {cell(cb)}{nb} & {cell(cb)}{tb_s} \\\\')
+            num = lambda x: r'\lno{' + x + '}'
+            body.append(f'{cell(ca)}{num(na)}{ta_s} & {cell(cb)}{num(nb)}{tb_s} \\\\')
     title = tex(path) + (f' \\hfill hunk {n}/{ntot}' if ntot > 1 else '')
     return '\n'.join([
         r'\begin{codebox}{' + title + '}',
-        r'\begin{tabular}{@{}>{\color{lno}}r@{\hspace{3pt}}p{\cw}@{\hspace{4pt}}|@{\hspace{3pt}}>{\color{lno}}r@{\hspace{3pt}}p{\cw}@{}}',
-        r'\multicolumn{2}{@{}l}{\textbf{NEMO 4.2.3}, l.\,' + rng(a_lines) + '} & '
-        r'\multicolumn{2}{l@{}}{\textbf{patched}, l.\,' + rng(b_lines) + r'} \\[1pt]',
+        r'\begin{tabular}{@{}p{\cw}@{\hspace{3pt}}|@{\hspace{3pt}}p{\cw}@{}}',
+        r'\textbf{NEMO 4.2.3}, l.\,' + rng(a_lines) + r' & \textbf{patched}, l.\,' + rng(b_lines) + r' \\[1pt]',
         *body,
         r'\end{tabular}',
         r'\end{codebox}', ''])

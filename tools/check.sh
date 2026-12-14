@@ -6,7 +6,7 @@ cd "$(git rev-parse --show-toplevel)"
 if [ $# -gt 0 ]; then files=("$@"); else
   mapfile -t files < <(git diff --name-only HEAD -- src mysrc | grep -E '\.[Ff]90$')
 fi
-names=(); for f in "${files[@]}"; do names+=("$(basename "$f")"); done
+mapfile -t names < <(for f in "${files[@]}"; do basename "$f"; done | sort -u)
 echo "== src (upstream form)";               python3 -I tools/fsyntax.py "${names[@]}"; rc1=$?
 echo "== bs (with a configuration's MY_SRC)";       python3 -I tools/fsyntax.py --bs "${names[@]}"; rc2=$?
 [ $rc1 -eq 0 ] && [ $rc2 -eq 0 ] && echo "CHECK OK" || { echo "CHECK FAILED"; exit 1; }
