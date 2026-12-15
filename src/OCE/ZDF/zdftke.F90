@@ -289,7 +289,9 @@ CONTAINS
          !
          !                       !* Langmuir velocity scale
          !
-         IF ( cpl_sdrftx )  THEN       ! Surface Stokes Drift available
+         ! M.C. E02: use the surface Stokes drift whenever the wave fields provide it, read from file (ln_sdw) or coupled;
+         ! M.C. E02: the condition was cpl_sdrftx, so a forced Stokes drift was ignored and the wind estimate below used
+         IF ( ln_sdw .OR. cpl_sdrftx )  THEN       ! Surface Stokes Drift available   ! M.C. E02
             !                                ! Craik-Leibovich velocity scale Wlc = ( u* u_s )^1/2    with u* = (taum/rho0)^1/2
             !                                ! associated kinetic energy : 1/2 (Wlc)^2 = u* u_s
             !                                ! more precisely, it is the dot product that must be used :
@@ -782,6 +784,13 @@ CONTAINS
          ENDIF
          WRITE(numout,*) '      Langmuir cells parametrization              ln_lc     = ', ln_lc
          WRITE(numout,*) '         coef to compute vertical velocity of LC     rn_lc  = ', rn_lc
+         IF( ln_lc ) THEN                                                                                        ! M.C. E02
+            IF( ln_sdw .OR. cpl_sdrftx ) THEN                                                                    ! M.C. E02
+               WRITE(numout,*) '         LC velocity scale from the surface Stokes drift of the wave fields'   ! M.C. E02
+            ELSE                                                                                                 ! M.C. E02
+               WRITE(numout,*) '         LC velocity scale from the wind stress (u_s = 0.016 U10)'             ! M.C. E02
+            ENDIF                                                                                                ! M.C. E02
+         ENDIF                                                                                                   ! M.C. E02
          IF ( ln_phioc )  THEN                   ! M.C. E01: coupled or forced
             SELECT CASE( nn_bc_surf)             ! Type of scaling under sea-ice
             CASE( 0 )   ;   WRITE(numout,*) '  nn_bc_surf=0 ==>>> DIRICHLET SBC using surface TKE flux from waves'
