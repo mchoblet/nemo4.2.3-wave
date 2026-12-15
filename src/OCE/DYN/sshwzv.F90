@@ -22,6 +22,7 @@ MODULE sshwzv
    USE isf_oce        ! ice shelf
    USE dom_oce        ! ocean space and time domain variables 
    USE sbc_oce        ! surface boundary condition: ocean
+   USE sbcwave , ONLY : div_sd   ! M.C. W11: depth-integrated divergence of the Stokes drift
    USE domvvl         ! Variable volume
    USE divhor         ! horizontal divergence
    USE phycst         ! physical constants
@@ -109,6 +110,12 @@ CONTAINS
       DO_2D_OVR( 1, nn_hls, 1, nn_hls )                ! Loop bounds limited by hdiv definition in div_hor
          pssh(ji,jj,Kaa) = (  pssh(ji,jj,Kbb) - rDt * ( zcoef * ( emp_b(ji,jj) + emp(ji,jj) ) + zhdiv(ji,jj) )  ) * ssmask(ji,jj)
       END_2D
+      ! M.C. W11: the Stokes transport changes the sea surface height, as in the time-splitting scheme (dynspg_ts.F90)
+      IF( ln_sdw ) THEN                                                                                   ! M.C. W11
+         DO_2D_OVR( 1, nn_hls, 1, nn_hls )                                                                ! M.C. W11
+            pssh(ji,jj,Kaa) = pssh(ji,jj,Kaa) - rDt * div_sd(ji,jj) * ssmask(ji,jj)                       ! M.C. W11
+         END_2D                                                                                           ! M.C. W11
+      ENDIF                                                                                               ! M.C. W11
       ! pssh must be defined everywhere (true for dyn_spg_ts, not for dyn_spg_exp)
       IF ( .NOT. ln_dynspg_ts .AND. nn_hls == 2 ) CALL lbc_lnk( 'sshwzv', pssh(:,:,Kaa), 'T', 1.0_dp )
       !

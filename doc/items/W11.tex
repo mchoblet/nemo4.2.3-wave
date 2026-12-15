@@ -1,0 +1,31 @@
+\patchitem{W11}{the explicit free surface ignores the Stokes transport}
+  {\CONF\ (code logic: the two free-surface schemes solve different sea surface height equations)}
+  {Physics: the sea surface height equation contains the divergence of the depth-integrated Stokes transport, added to the
+   term $D$ of Eq.~1.6 (NEMO 4.2.0 manual, \citealp[Sect.~6.12.3]{madec2022}). Code: that divergence is defined in
+   \src{SBC/sbcwave.F90:218-224,242-245} with the same sign as the divergence of the mean-flow transport, and the
+   time-splitting scheme adds it to the sea surface height forcing (\src{DYN/dynspg_ts.F90:422-423})}
+  {\src{DYN/sshwzv.F90}}
+  {\nml{ln_sdw} (3-D Stokes drift) with the explicit free surface \nml{ln_dynspg_exp}. With the time-splitting free
+   surface \nml{ln_dynspg_ts}, only the first guess of the sea surface height changes (see Fix)}
+
+\paragraph{Problem.} The sea surface height is stepped forward from the depth-integrated divergence of the transport and
+the surface freshwater flux (\src{DYN/sshwzv.F90:101-111}). This routine leaves out the Stokes transport. With the
+time-splitting free surface its result is only a first guess (\src{step.F90:218}). The first guess is needed because the
+new layer thicknesses and the vertical velocity of the nonlinear momentum terms must be known before the barotropic
+sub-steps run (\src{DYN/sshwzv.F90:106-107}, \src{step.F90:219-221}). The sub-steps then replace it, and they include the
+Stokes divergence (\src{DYN/dynspg_ts.F90:422-423}), so the final sea surface height is right. With the
+explicit free surface \nml{ln_dynspg_exp} (\src{DYN/dynspg.F90:225}) the result is final. The sea surface height and the
+layer thicknesses then ignore the convergence of the Stokes transport, while tracers are advected by the mean flow plus
+the Stokes drift: volume and tracer budgets no longer match.
+
+\paragraph{Fix.} Subtract the Stokes divergence in the same routine, as the time-splitting scheme does. With time
+splitting, the first guess then anticipates the same equation that the barotropic sub-steps solve. The new line extends
+the time step of the line above it (\src{DYN/sshwzv.F90:110}),
+$\eta^{t+\Delta t}=\eta^{t-\Delta t}-\texttt{rDt}\,(D+F)$, with $D$ the depth-integrated divergence of the mean-flow
+transport and $F$ the freshwater flux term, so that the bracket becomes $D+F+D_s$, with $D_s$ the depth-integrated divergence
+of the Stokes transport. \texttt{rDt} is the length of that step: $2\Delta t$ for the leapfrog scheme, $\Delta t$ for an
+Euler first step (\src{DOM/domain.F90:322}, \src{step.F90:110-111}). $D_s$ has the sign of $D$
+(\src{SBC/sbcwave.F90:218-224,242-245}): positive when the Stokes transport leaves the column, so the surface falls.
+As in the line above, the result is multiplied by the ocean mask (1 where the column has at least one wet cell, 0 on
+land; \src{DOM/dommsk.F90:189}).
+\input{generated/W11}
