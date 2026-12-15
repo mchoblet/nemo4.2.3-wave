@@ -19,5 +19,6 @@ advection (wave-induced mixing \nml{ln_zdfswm}, wave-height surface roughness in
 the OSMOSIS scheme with waves, the wave-height mixing length in the TKE scheme \nml{ln_mxhsw}).
 
 \paragraph{Fix.} Correct the two namelist comments, and warn at initialisation when the Stokes drift is on and the
-Stokes--Coriolis force is off.
+Stokes--Coriolis force is off. Upstream, removing \nml{ln_stcor} has been proposed (\href{https://forge.nemo-ocean.eu/nemo/nemo/-/issues/657}{NEMO forge issue \#657}); on the NEMO development
+branch the Stokes--Coriolis force already comes with \nml{ln_sdw} (15 December 2026; not yet in NEMO 5.0.2).
 \input{generated/W07}

@@ -15,7 +15,7 @@ shallow water, and the mean flow should be pushed away from such regions (toward
 $+\nabla J$ to the momentum trend (\src{DYN/dynspg.F90:153-154}), so the flow is pushed towards high $J$, the opposite
 direction. The received field is $J$ itself, positive, as defined in the manual and sent by WAVEWATCH III.
 NEMO~5 computes this term in another routine (\texttt{stp2d.F90}) with the same sign; a separate error there, a wrong
-grid metric in the meridional component, was reported and fixed for NEMO~5.0.3 \citep{nemo790}, but the sign is unchanged
+grid metric in the meridional component, was reported and fixed for NEMO~5.0.3 (\href{https://forge.nemo-ocean.eu/nemo/nemo/-/issues/790}{NEMO forge issue \#790}), but the sign is unchanged
 on the development branch (15 December 2026).
 
 \paragraph{Fix.} Subtract the gradient, $-\nabla J$.

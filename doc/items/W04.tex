@@ -19,5 +19,6 @@ iteration of the same formula).
 
 \paragraph{Fix.} Delete the overwriting line, so the wave value chosen just before is kept, as in the first guess. The cap
 $z_0\le1$\,mm (same lines) is left as it is; it limits the drag coefficient to $1.89\times10^{-3}$, reached from about
-15\,m\,s$^{-1}$ with $\alpha_{ch}=0.03$, and is treated separately.
+13\,m\,s$^{-1}$ with $\alpha_{ch}=0.03$, and is treated in W13. The bug was reported upstream and the report closed
+(\href{https://forge.nemo-ocean.eu/nemo/nemo/-/issues/244}{NEMO forge issue \#244}), but the overwriting line is still in the NEMO~4.2 branch and in NEMO~5 (15 December 2026).
 \input{generated/W04}

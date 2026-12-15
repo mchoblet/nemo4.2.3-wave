@@ -19,4 +19,6 @@ western and southern coast thus receives half the wind stress in that direction.
 
 \paragraph{Fix.} Average the two T points on either side of the U (V) point, $i$ and $i+1$ ($j$ and $j+1$). Both are sea
 wherever the U (V) point is sea (\src{DOM/dommsk.F90:152-153}), so no extra masking is needed.
+The same fix was reported upstream (\href{https://forge.nemo-ocean.eu/nemo/nemo/-/issues/58}{NEMO forge issue \#58}); NEMO~5 avoids the average by applying the ratio at T points, but the
+NEMO~4.2 branch still averages with $i-1$ ($j-1$) (15 December 2026).
 \input{generated/W02}
