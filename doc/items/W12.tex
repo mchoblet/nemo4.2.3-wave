@@ -1,0 +1,20 @@
+\patchitem{W12}{NCAR bulk with the wave drag coefficient: the height correction of the drag is missing}
+  {\CONF\ (code and equation)}
+  {\citet[Eq.~10a, p.~10]{large2004}:
+   $C_D(z_u,\zeta_u)=C_{DN}\,\bigl[1+\sqrt{C_{DN}}/\kappa\,\bigl(\ln(z_u/10\,\mathrm{m})-\psi_m(\zeta_u)\bigr)\bigr]^{-2}$.
+   Code: the same routine applies this equation without waves (\src{SBC/sbcblk_algo_ncar.F90:199}), and with waves it keeps
+   $\ln(z_u/10)$ for the heat and moisture coefficients (\src{SBC/sbcblk_algo_ncar.F90:183}); $z_u$ is the wind height
+   (\src{SBC/sbcblk_algo_ncar.F90:83}, namelist \nml{rn_zu})}
+  {\src{SBC/sbcblk_algo_ncar.F90}}
+  {NCAR bulk formulae (\nml{ln_NCAR}) with \nml{ln_cdgw} (neutral 10\,m drag coefficient from the wave model) and a wind
+   height \nml{rn_zu} other than 10\,m}
+
+\paragraph{Problem.} The NCAR bulk formulae start from the neutral drag coefficient at 10\,m, $C_{DN}$, and shift it to the
+wind height $z_u$ and the actual stability $\zeta_u$ with the equation above. With \nml{ln_cdgw}, $C_{DN}$ is read from the
+wave model, and the code computes $\sqrt{C_D}=\kappa/(\kappa/\sqrt{C_{DN}}-\psi_m)$
+(\src{SBC/sbcblk_algo_ncar.F90:181}): the height term $\ln(z_u/10)$ is missing. The drag coefficient, and with it the wind
+stress, is right only for winds given at 10\,m; for winds at another height it is not shifted to that height.
+
+\paragraph{Fix.} Add the height term, which gives $\sqrt{C_D}=\kappa/\bigl(\kappa/\sqrt{C_{DN}}+\ln(z_u/10)-\psi_m\bigr)$,
+the square root of Eq.~10a. For $z_u=10$\,m the result is unchanged.
+\input{generated/W12}

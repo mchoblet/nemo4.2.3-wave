@@ -178,7 +178,8 @@ CONTAINS
          !   to crash. To prevent this a threshold of 0.25m/s is imposed.
          ztmp2 = psi_m_ncar(zeta_u)
          IF( ln_cdgw ) THEN      ! surface wave case
-            zsqrt_Cd = vkarmn / ( vkarmn / zsqrt_CdN - ztmp2 )
+            ! M.C. W12: L&Y 2004 Eq. (10a) includes the height shift ln(zu/10), as in the branch without waves below
+            zsqrt_Cd = vkarmn / ( vkarmn / zsqrt_CdN + LOG(zu/10._wp) - ztmp2 )   ! M.C. W12
             Cd   = zsqrt_Cd * zsqrt_Cd
             ztmp0 = (LOG(zu/10._wp) - psi_h_ncar(zeta_u)) / vkarmn / zsqrt_CdN
             ztmp2 = zsqrt_Cd / zsqrt_CdN
