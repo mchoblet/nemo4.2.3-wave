@@ -1,0 +1,23 @@
+\patchitem{W07}{the namelist names the wrong switch for Stokes advection; Stokes advection without the Stokes--Coriolis force passes silently}
+  {Documentation fix and warning, not a code bug: the code computes what the manual describes}
+  {Code: the Stokes drift is added to tracer advection (\src{TRA/traadv.F90:121}, passive tracers \src{../TOP/TRP/trcadv.F90:108})
+   and to the sea surface height (\src{DYN/dynspg_ts.F90:422}) when \nml{ln_sdw} is set; \nml{ln_stcor} only adds the
+   Stokes--Coriolis force (\src{DYN/dynvor.F90:164-200}); the manual says the same (NEMO 4.2.0 manual,
+   \citealp[Sect.~6.12.3--6.12.4]{madec2022}). Physics: the Stokes advection ``counter[s] the impact'' of the
+   Stokes--Coriolis force, which ``should be balanced by the Stokes drift in mass and tracer advection''
+   \citep[p.~6 and abstract]{wu2019}}
+  {\src{SBC/sbcwave.F90}, \src{cfgs/SHARED/namelist_ref}}
+  {\nml{ln_sdw} (3-D Stokes drift) without \nml{ln_stcor} (Stokes--Coriolis force). The warning changes no result.}
+
+\paragraph{Problem.} The reference namelist describes \nml{ln_stcor} as ``add Stokes Coriolis and tracer advection terms''
+(\src{cfgs/SHARED/namelist_ref:589}). In the code, the Stokes advection of tracers and mass comes with \nml{ln_sdw}
+alone, and \nml{ln_stcor} adds only the force. A user who sets \nml{ln_stcor}${}=$\nml{.false.} to switch the Stokes
+effects off still gets the advection. NEMO stops a run that asks for the force without the Stokes drift
+(\src{SBC/sbcwave.F90:389-390}), but says nothing in the reverse case, which is unbalanced in the same way. The
+reverse case cannot simply be forbidden: several mixing options need the Stokes drift, and with it they always get the
+advection (wave-induced mixing \nml{ln_zdfswm}, wave-height surface roughness in the GLS scheme \nml{nn_z0_met}${}=3$,
+the OSMOSIS scheme with waves, the wave-height mixing length in the TKE scheme \nml{ln_mxhsw}).
+
+\paragraph{Fix.} Correct the two namelist comments, and warn at initialisation when the Stokes drift is on and the
+Stokes--Coriolis force is off.
+\input{generated/W07}
