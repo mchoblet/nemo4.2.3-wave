@@ -10,3 +10,5 @@ doc/*.synctex.gz
 *.conflict
 *.orig
 upstream/
+doc/*.bbl
+doc/*.blg

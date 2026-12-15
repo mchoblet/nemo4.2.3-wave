@@ -1,6 +1,6 @@
 \patchitem{W02}{the stress ratio is averaged with the wrong neighbour, halving the coastal stress}
   {\CONF{} (code logic)}
-  {Arakawa C grid: U($i$) lies between T($i$) and T($i+1$) (NEMO 4.2.0 manual, Fig.~3.1). NEMO builds its masks this way,
+  {Arakawa C grid: U($i$) lies between T($i$) and T($i+1$) (NEMO 4.2.0 manual, \citealp[Fig.~3.1]{madec2022}). NEMO builds its masks this way,
    \nml{umask(i)=tmask(i)*tmask(i+1)}, \nml{vmask(j)=tmask(j)*tmask(j+1)} (\src{DOM/dommsk.F90:152-153}), places U($i$) half a
    cell east of T($i$) (\src{USR/usrdef_hgr.F90:125,130}) and interpolates the bulk stress with $i+1$ (\src{SBC/sbcblk.F90:853})}
   {\src{SBC/sbcmod.F90} (also in MY\_SRC \src{METEO/sbcmod.F90})}

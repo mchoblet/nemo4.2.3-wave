@@ -10,9 +10,9 @@
    otherwise it costs one global integer sum per stress update.}
 
 \paragraph{Problem.} With \nml{ln_tauoc} the bulk stress is multiplied by $\tilde\tau=\tau_{oc}/\tau_a$
-(Breivik et al.\ 2015, Eq.~34), which is close to 1: below 1 while the waves grow, above 1 while they decay. A wave field
+\citep[Eq.~34]{breivik2015}, which is close to 1: below 1 while the waves grow, above 1 while they decay. A wave field
 on a different land/sea mask, or interpolated across the coast, can hold 0, a fill value or NaN at a wet model point.
-A ratio of two small stresses can also become very large at light wind (Couvelard et al.\ 2020, p.~3075); the Black Sea
+A ratio of two small stresses can also become very large at light wind \citep[p.~3075]{couvelard2020}; the Black Sea
 $\tilde\tau$ has to be derived from the CMEMS fields as such a ratio. \nml{tauoc_wave} is used as read (\src{SBC/sbcwave.F90:283},
 coupled: \src{SBC/sbccpl.F90:1391}), so such a point gets no wind stress, a huge one or NaN, without any message.
 The sea-over-land filling of \nml{fld_read} does not help here: it runs only with on-the-fly interpolation and a

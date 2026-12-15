@@ -1,6 +1,6 @@
 \patchitem{W01}{the wave stress modification is applied at every time step}
   {\CONF{} (code logic)}
-  {NEMO time stepping of the surface fluxes; one correction $\tau_{oc}=\tilde\tau\,\tau_a$ (Breivik et al.\ 2015, Eq.~34)}
+  {NEMO time stepping of the surface fluxes; one correction $\tau_{oc}=\tilde\tau\,\tau_a$ \citep[Eq.~34]{breivik2015}}
   {\src{SBC/sbcmod.F90} (also in MY\_SRC \src{METEO/sbcmod.F90})}
   {\nml{ln_tauoc} or \nml{ln_taw} with \nml{nn_fsbc}${}>1$. The Black Sea runs use \nml{nn_fsbc}${}=1$ and are unchanged.}
 
@@ -15,7 +15,7 @@ Between updates the stress is held, not set to zero:
 \item the bulk routine is called at every step but writes them only inside the \nml{MOD} condition (\src{SBC/sbcblk.F90:544-581});
 \item the momentum equation uses $\tfrac12(\nml{utau_b}+\nml{utau})$ at every step (\src{DYN/dynzdf.F90:309}).
 \end{itemize}
-The manual describes the same: fluxes computed every \nml{nn_fsbc} steps (NEMO 4.2.0 manual, p.~74).
+The manual describes the same: fluxes computed every \nml{nn_fsbc} steps (NEMO 4.2.0 manual, \citealp[p.~74]{madec2022}).
 
 \paragraph{Fix.} Apply the correction only when the stress has just been recomputed, with the condition the forcing
 routines use. The coupled interface asks for exactly this: the stress ``need[s] to be reset before each call of the

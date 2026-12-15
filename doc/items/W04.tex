@@ -2,8 +2,8 @@
   {\CONF{} (code logic)}
   {The routine itself: the \nml{IF (ln_charn)} block just before (\src{SBC/sbcblk_algo_ecmwf.F90:305-309}) and the first
    guess (\src{:234-238}) choose the wave Charnock \nml{charn}; IFS roughness $z_0=\alpha_M\nu/u_*+\alpha_{ch}u_*^2/g$ with the
-   wave $\alpha_{ch}$ (IFS doc.\ Cy31r1, Chap.~3, Eq.~3.26, cited at \src{:311}; Couvelard et al.\ 2020, p.~3074;
-   Wu et al.\ 2019, Eq.~15)}
+   wave $\alpha_{ch}$ (IFS documentation, \citealp[Chap.~3, Eq.~3.26]{ecmwf2007}, cited at \src{:311};
+   \citealp[p.~3074]{couvelard2020}; \citealp[Eq.~15]{wu2019})}
   {\src{SBC/sbcblk_algo_ecmwf.F90}}
   {\nml{ln_blk} with \nml{ln_ECMWF} and \nml{ln_charn} (coupled only in 4.2.3, \src{SBC/sbcwave.F90:433-436}; \nml{charn} is
    received at \src{SBC/sbccpl.F90:1401}). The Black Sea runs use COARE~3.6 and are unchanged.}
