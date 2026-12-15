@@ -35,6 +35,7 @@ external convention or needs a model run to confirm.
 \input{items/W05}
 \input{items/W06}
 \input{items/W07}
+\input{items/W08}
 
 \part{Forced-mode extensions}\label{part:ext}
 % \input{items/E1}
@@ -47,7 +48,11 @@ Items reviewed and deferred or rejected, with the reason (see also \texttt{STATU
 \emph{None yet.}
 
 \section{Known limitations documented without a code change}\label{app:limits}
-\emph{None yet.}
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{First fields from a coupled wave model} (W08). The released code meant to discard the first wave stresses
+received from the coupler, which can be erroneous, but the test it used never succeeds. No protection exists; this is left
+for the work on the coupled interface.
+\end{itemize}
 
 \section{NEMO 5.0.2: bugs not present in 4.2.3}\label{app:nemo5}
 To be fixed separately (\texttt{NEMO5\_BACKLOG.md}; IDs of the earlier review).

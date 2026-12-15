@@ -1,0 +1,18 @@
+\patchitem{W08}{a start-up branch that never runs and a division by zero into unused arrays}
+  {\CONF{} (code logic); clean-up, no result changes}
+  {Time steps start at the first step of the run, 1 by default, later after a restart (\src{OCE/nemogcm.F90:142},
+   \src{cfgs/SHARED/namelist_ref:38}); the two wave stresses start at 0 (\src{SBC/sbcwave.F90:450-453}); the two ratio
+   arrays appear nowhere else in NEMO}
+  {\src{SBC/sbcwave.F90}}
+  {\nml{ln_taw}: the wind stress is corrected by the momentum flux from the air into the waves, $\tau_{aw}$, and from the
+   waves into the ocean, $\tau_{wo}$ (\src{SBC/sbcmod.F90:483-487}). In the released NEMO 4.2.3, \nml{ln_taw} acts only
+   with a coupled wave model (\src{SBC/sbcwave.F90:441-443}).}
+
+\paragraph{Problem.} Dead code. With \nml{ln_taw} a branch zeroes both stresses if the time step index is below 1, which
+never happens (meant to discard erroneous first coupler fields), and otherwise computes $|\tau_{wo}/\tau_{aw}|$ into two
+arrays that are used nowhere (\src{SBC/sbcwave.F90:284-295}). Where $\tau_{aw}=0$ this divides by zero, which stops a
+build that traps floating-point exceptions.
+
+\paragraph{Fix.} Remove the branch and the two arrays. The missing first-field protection is listed in
+Appendix~\ref{app:limits}.
+\input{generated/W08}

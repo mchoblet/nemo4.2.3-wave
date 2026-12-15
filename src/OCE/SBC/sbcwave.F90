@@ -79,8 +79,7 @@ MODULE sbcwave
    REAL(wp), PUBLIC, ALLOCATABLE, DIMENSION(:,:)   ::   tawy            !: Net wave-supported stress, v
    REAL(wp), PUBLIC, ALLOCATABLE, DIMENSION(:,:)   ::   twox            !: wave-ocean momentum flux, u
    REAL(wp), PUBLIC, ALLOCATABLE, DIMENSION(:,:)   ::   twoy            !: wave-ocean momentum flux, v
-   REAL(wp), PUBLIC, ALLOCATABLE, DIMENSION(:,:)   ::   tauoc_wavex     !: stress reduction factor  at, u component
-   REAL(wp), PUBLIC, ALLOCATABLE, DIMENSION(:,:)   ::   tauoc_wavey     !: stress reduction factor  at, v component
+   ! M.C. W08: removed tauoc_wavex, tauoc_wavey (stress reduction factor, u and v): computed but used nowhere
    REAL(wp), PUBLIC, ALLOCATABLE, DIMENSION(:,:)   ::   phioc           !: tke flux from wave model
    REAL(wp), PUBLIC, ALLOCATABLE, DIMENSION(:,:)   ::   KZN2            !: Kz*N2
    REAL(wp), PUBLIC, ALLOCATABLE, DIMENSION(:,:)   ::   bhd_wave        !: Bernoulli head. wave induce pression
@@ -281,19 +280,9 @@ CONTAINS
       IF( ln_tauoc .AND. .NOT. cpl_wstrf ) THEN    !==  Wave induced stress  ==!
          CALL fld_read( kt, nn_fsbc, sf_tauoc )          ! read stress reduction factor due to wave from external forcing
          tauoc_wave(:,:) = sf_tauoc(1)%fnow(:,:,1) * tmask(:,:,1)
-      ELSEIF ( ln_taw .AND. cpl_taw ) THEN
-         IF (kt < 1) THEN ! The first fields gave by OASIS have very high erroneous values ....
-            twox(:,:)=0._wp
-            twoy(:,:)=0._wp
-            tawx(:,:)=0._wp
-            tawy(:,:)=0._wp
-            tauoc_wavex(:,:) = 1._wp
-            tauoc_wavey(:,:) = 1._wp
-         ELSE
-            tauoc_wavex(:,:) = abs(twox(:,:)/tawx(:,:))
-            tauoc_wavey(:,:) = abs(twoy(:,:)/tawy(:,:))
-         ENDIF
       ENDIF
+      ! M.C. W08: removed the ln_taw branch: its first part (kt < 1, meant for erroneous first OASIS fields) could never
+      ! M.C. W08: run (kt >= nit000 >= 1), the second divided twox/tawx (by 0 where tawx = 0) into arrays used nowhere
 
       IF ( ln_phioc .and. cpl_phioc .and.  kt == nit000 ) THEN
          WRITE(numout,*)
@@ -450,14 +439,10 @@ CONTAINS
             ALLOCATE( tawy(jpi,jpj) )
             ALLOCATE( twox(jpi,jpj) )
             ALLOCATE( twoy(jpi,jpj) )
-            ALLOCATE( tauoc_wavex(jpi,jpj) )
-            ALLOCATE( tauoc_wavey(jpi,jpj) )
             tawx(:,:) = 0._wp
             tawy(:,:) = 0._wp
             twox(:,:) = 0._wp
             twoy(:,:) = 0._wp
-            tauoc_wavex(:,:) = 1._wp
-            tauoc_wavey(:,:) = 1._wp
          ENDIF
 
          IF( ln_phioc ) THEN                     ! TKE flux
