@@ -358,7 +358,7 @@ CONTAINS
          WRITE(numout,*) '   Namelist namsbc_wave'
          WRITE(numout,*) '      Stokes drift                                  ln_sdw = ', ln_sdw
          WRITE(numout,*) '      Breivik 2016                       ln_breivikFV_2016 = ', ln_breivikFV_2016
-         WRITE(numout,*) '      Stokes Coriolis & tracer advection terms    ln_stcor = ', ln_stcor
+         WRITE(numout,*) '      Stokes-Coriolis force                       ln_stcor = ', ln_stcor   ! M.C. W07
          WRITE(numout,*) '      Vortex Force                         ln_vortex_force = ', ln_vortex_force
          WRITE(numout,*) '      Bernouilli Head Pressure                ln_bern_srfc = ', ln_bern_srfc
          WRITE(numout,*) '      wave modified ocean stress                  ln_tauoc = ', ln_tauoc
