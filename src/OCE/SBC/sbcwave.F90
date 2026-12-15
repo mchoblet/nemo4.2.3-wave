@@ -290,7 +290,9 @@ CONTAINS
          WRITE(numout,*) '~~~~~~~~ '
       ENDIF
 
-      IF( ln_sdw .AND. .NOT. cpl_sdrftx)  THEN       !==  Computation of the 3d Stokes Drift  ==!
+      ! M.C. W16: read the wave fields that come from file also when the Stokes drift is coupled (mixed setup);
+      ! M.C. W16: the condition was ln_sdw .AND. .NOT. cpl_sdrftx, so Hs, Tm and k from file stayed 0
+      IF( ln_sdw )  THEN                             !==  Computation of the 3d Stokes Drift  ==!   ! M.C. W16
          !
          IF( jpfld > 0 ) THEN                            ! Read from file only if the field is not coupled
             CALL fld_read( kt, nn_fsbc, sf_sd )          ! read wave parameters from external forcing
@@ -309,10 +311,13 @@ CONTAINS
          ENDIF
  
          !
-         IF( jpfld == 4 .OR. ln_wave_test )   &
-            &      CALL sbc_stokes( Kmm )                 ! Calculate only if all required fields are read
+         ! M.C. W16: compute also in a mixed setup (was jpfld == 4: all fields from file). Depending on the forcing type,
+         ! M.C. W16: sbc_cpl_rcv runs before or after this routine; the later of the two calls has all fields up to date
+         ! M.C. W16: (a single call in sbcmod after both sources are updated would avoid computing twice)
+         IF( jpfld > 0 .OR. ln_wave_test )   &                                                   ! M.C. W16
+            &      CALL sbc_stokes( Kmm )                 ! Calculate if any field is read from file   ! M.C. W16
             !                                            ! or in wave test case
-         !  !                                            ! In coupled case the call is done after (in sbc_cpl)
+         !  !                                            ! Fully coupled: the call is done in sbc_cpl_rcv only   ! M.C. W16
       ENDIF
          !
    END SUBROUTINE sbc_wave

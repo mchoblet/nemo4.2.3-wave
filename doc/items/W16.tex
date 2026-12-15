@@ -1,0 +1,22 @@
+\patchitem{W16}{coupled Stokes drift: the wave fields from file are never read}
+  {\CONF\ (code logic: condition of the read)}
+  {Code: the wave fields from file are read only if the Stokes drift is not coupled (\src{SBC/sbcwave.F90:304}), although
+   the input array is set up for any field not coupled (\src{SBC/sbcwave.F90:481-498}); the Stokes drift profile is then
+   computed in this routine only if all four fields come from file (\src{SBC/sbcwave.F90:323}). The routine that receives
+   the coupled fields runs before this one with bulk formulae (\src{SBC/sbcmod.F90:433-434}) and after it with pure
+   coupling (\src{SBC/sbcmod.F90:444})}
+  {\src{SBC/sbcwave.F90}}
+  {\nml{ln_sdw} (3-D Stokes drift) in a coupled run where the Stokes drift comes from the wave model and the wave height, mean
+   period or wavenumber from file}
+
+\paragraph{Problem.} In a mixed setup (see W15), the significant wave height $H_s$, the mean period $T_m$ and the
+wavenumber read from file are skipped as soon as the Stokes drift is coupled: they stay 0. The Stokes drift profile, which
+uses $H_s$ and $T_m$ for the Stokes transport (\src{SBC/sbcwave.F90:150,184}), and the mixing options that use $H_s$ or the
+wavenumber then run with zero waves, without a message.
+
+\paragraph{Fix.} Read the fields from file whenever the Stokes drift is on, and compute the profile after this read whenever
+any field comes from file. In a mixed setup the profile is then computed twice per forcing step, once after the coupled
+fields arrive and once after the file fields are read; whichever runs last uses up-to-date values of both. A run with all
+fields from file, or all coupled, is unchanged. A single call after both sources are updated, in the surface
+boundary condition routine, would avoid the double computation but changes more files.
+\input{generated/W16}
