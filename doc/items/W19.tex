@@ -1,0 +1,20 @@
+\patchitem{W19}{wave test case: options that need other wave fields crash or are switched off silently}
+  {\CONF\ (code logic); start-up checks only}
+  {Code: the test case sets only the Stokes drift, $H_s$ and $T_m$, switches off \nml{ln_cdgw} and \nml{ln_tauoc}, and
+   skips the branch that allocates the other wave arrays and input structures (\src{SBC/sbcwave.F90:411-420}; Charnock,
+   stress vectors and energy flux allocated at \src{:437,444,462}); these are then used by the bulk formulae
+   (\src{SBC/sbcblk_algo_ecmwf.F90:235}), the stress (\src{SBC/sbcmod.F90:465}), the TKE scheme
+   (\src{ZDF/zdftke.F90:412-418}) and the wavenumber read (\src{SBC/sbcwave.F90:317-318})}
+  {\src{SBC/sbcwave.F90}, \src{ZDF/zdfswm.F90}}
+  {\nml{ln_wave_test} (uniform test wave field) together with another wave option}
+
+\paragraph{Problem.} The wave test case replaces the wave input by a uniform Stokes drift, wave height and period. With
+the Charnock parameter (\nml{ln_charn}), the stress vectors (\nml{ln_taw}), the energy flux (\nml{ln_phioc}) or the
+Qiao mixing (\nml{ln_zdfswm}) also on, the model uses arrays or input structures that were never allocated, and crashes
+at the first time step. The drag coefficient (\nml{ln_cdgw}) and the stress ratio (\nml{ln_tauoc}) are switched off
+without a message. Since E08, the Bernoulli head would be read from a structure the test case does not create.
+
+\paragraph{Fix.} Stop at initialisation if the test case is combined with \nml{ln_charn}, \nml{ln_taw}, \nml{ln_phioc}
+or \nml{ln_bern_srfc}, and warn that \nml{ln_cdgw} and \nml{ln_tauoc} are switched off. The Qiao mixing is read from
+its namelist after the wave initialisation, so its check sits in its own initialisation.
+\input{generated/W19}

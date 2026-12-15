@@ -455,6 +455,14 @@ CONTAINS
       ZMX   (:,:,:) = 0._wp
 !
       IF( ln_wave_test ) THEN       !==  Wave TEST case  ==!   set uniform waves fields
+         ! M.C. W19: the test case sets only the Stokes drift, Hs and Tm. The options below then used arrays or input
+         ! M.C. W19: structures that are allocated only for a real run (crash), or kept J = 0; ln_cdgw and ln_tauoc were
+         ! M.C. W19: switched off without a message. (ln_zdfswm, read later, is checked in zdf_swm_init)
+         IF( ln_charn .OR. ln_taw .OR. ln_phioc .OR. ln_bern_srfc )   &                                                ! M.C. W19
+            &   CALL ctl_stop( 'sbc_wave_init: ln_wave_test sets only the Stokes drift, Hs and Tm;',   &                  ! M.C. W19
+            &                  'switch off ln_charn, ln_taw, ln_phioc and ln_bern_srfc' )                                ! M.C. W19
+         IF( ln_cdgw .OR. ln_tauoc )   &                                                                                 ! M.C. W19
+            &   CALL ctl_warn( 'sbc_wave_init: ln_wave_test switches off ln_cdgw and ln_tauoc (no wave drag, no stress ratio)' )   ! M.C. W19
          jpfld    = 0                   ! No field read
          ln_cdgw  = .FALSE.             ! No neutral wave drag input
          ln_tauoc = .FALSE.             ! No wave induced drag reduction factor

@@ -90,6 +90,8 @@ CONTAINS
       ENDIF
       IF(  .NOT.ln_wave .OR.   &
          & .NOT.ln_sdw    )   CALL ctl_stop ( 'zdf_swm_init: ln_zdfswm=T but ln_wave and ln_sdw /= T')
+      ! M.C. W19: the wave test case does not set the wavenumber and creates no input structure for it (crash at the first read)
+      IF( ln_wave_test )   CALL ctl_stop( 'zdf_swm_init: ln_zdfswm needs the wavenumber, not set by the wave test case (ln_wave_test)' )   ! M.C. W19
       !
    END SUBROUTINE zdf_swm_init
 
