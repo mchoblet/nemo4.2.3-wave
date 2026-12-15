@@ -508,7 +508,9 @@ CONTAINS
                END DO
                !
                CALL fld_fill( sf_sd, slf_i, cn_dir, 'sbc_wave_init', 'Wave module ', 'namsbc_wave' )
-               sf_sd(jp_usd)%zsgn = -1._wp   ;  sf_sd(jp_vsd)%zsgn = -1._wp   ! vector field at T point: overwrite default definition of zsgn
+               ! M.C. W15: vector field at T point: overwrite default definition of zsgn, only for components read from file
+               IF( jp_usd > 0 )   sf_sd(jp_usd)%zsgn = -1._wp   ! M.C. W15
+               IF( jp_vsd > 0 )   sf_sd(jp_vsd)%zsgn = -1._wp   ! M.C. W15
             ENDIF
             !
             ! 3. Wave number (only needed for Qiao parametrisation, ln_zdfswm=T)

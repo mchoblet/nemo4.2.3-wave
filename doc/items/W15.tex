@@ -1,0 +1,19 @@
+\patchitem{W15}{partly coupled Stokes drift: write outside the array of input fields}
+  {\CONF\ (code logic: array index 0)}
+  {Code: an input field gets an index only if it is read from file, otherwise its index stays 0
+   (\src{SBC/sbcwave.F90:481-498}); the array of input fields starts at index 1 (\src{SBC/sbcwave.F90:506}); the reads
+   themselves check for index 0 (\src{SBC/sbcwave.F90:309-312}), the sign setting does not (\src{SBC/sbcwave.F90:515})}
+  {\src{SBC/sbcwave.F90}}
+  {\nml{ln_sdw} (3-D Stokes drift) in a coupled run that mixes sources, typically the Stokes drift from the wave model and
+   the wave height or mean period from file}
+
+\paragraph{Problem.} The surface Stokes drift, the significant wave height and the mean period are each either received
+from a coupled wave model or read from file. Only the fields read from file get a place in the array of input fields;
+the others keep index 0. At initialisation the two Stokes drift components are marked as vector components (sign
+change across the north fold of global grids) without checking their index. In a mixed setup, for example the Stokes drift
+from the wave model and the mean period from file, the code writes to element 0 of an array that starts at 1: outside
+the array, with undefined results, or a stop when the code is compiled with bounds checking.
+
+\paragraph{Fix.} Mark only the components that are read from file. A mixed setup then starts; that the fields from file
+are also read during the run is the next item (W16).
+\input{generated/W15}
