@@ -450,9 +450,11 @@ CONTAINS
       ! M.C. W01: the forcing (blk, abl, flx, cpl) recomputes utau, vtau, taum only when MOD(kt-1,nn_fsbc)==0 and they
       ! M.C. W01: keep their value in between, so modifying them at every step compounded the change (tau*r**n)
       IF( ln_wave .AND. ln_tauoc .AND. MOD( kt-1, nn_fsbc ) == 0 ) THEN   ! Wave stress reduction   ! M.C. W01
+         ! M.C. W02: U(i) lies between T(i) and T(i+1) (V(j) between T(j) and T(j+1)); tauoc_wave is masked, so the
+         ! M.C. W02: former T(i-1) / T(j-1) neighbour halved the stress at ocean points with land to the west / south
          DO_2D( 0, 0, 0, 0)
-            utau(ji,jj) = utau(ji,jj) * ( tauoc_wave(ji,jj) + tauoc_wave(ji-1,jj) ) * 0.5_wp
-            vtau(ji,jj) = vtau(ji,jj) * ( tauoc_wave(ji,jj) + tauoc_wave(ji,jj-1) ) * 0.5_wp
+            utau(ji,jj) = utau(ji,jj) * ( tauoc_wave(ji,jj) + tauoc_wave(ji+1,jj) ) * 0.5_wp   ! M.C. W02
+            vtau(ji,jj) = vtau(ji,jj) * ( tauoc_wave(ji,jj) + tauoc_wave(ji,jj+1) ) * 0.5_wp   ! M.C. W02
          END_2D
          !
          CALL lbc_lnk( 'sbcwave', utau, 'U', -1._wp )
