@@ -431,11 +431,11 @@ CONTAINS
       !
       IF( ln_blk .OR. ln_abl ) THEN
          IF( ll_sas  )         CALL sbc_cpl_rcv ( kt, nn_fsbc, nn_ice, Kbb, Kmm )   ! OCE-SAS coupling: SAS receiving fields from OCE
-         IF( ln_wave ) THEN
-            IF ( lk_oasis )    CALL sbc_cpl_rcv ( kt, nn_fsbc, nn_ice, Kbb, Kmm )   ! OCE-wave coupling
-                               CALL sbc_wave ( kt, Kmm )
-         ENDIF
+         IF( ln_wave .AND. lk_oasis )   CALL sbc_cpl_rcv ( kt, nn_fsbc, nn_ice, Kbb, Kmm )   ! OCE-wave coupling   ! M.C. W06
       ENDIF
+      ! M.C. W06: read the wave fields (and compute the Stokes drift) with every forcing type, not only blk/abl:
+      ! M.C. W06: with flx, usr or pure coupling the files were never read (tauoc_wave = 0, no Stokes drift)
+      IF( ln_wave )            CALL sbc_wave ( kt, Kmm )                             ! M.C. W06
       !
       SELECT CASE( nsbc )                                ! Compute ocean surface boundary condition
       !                                                  ! (i.e. utau,vtau, qns, qsr, emp, sfx)
