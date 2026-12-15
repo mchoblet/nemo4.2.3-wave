@@ -1,0 +1,23 @@
+\patchitem{W05}{the prescribed wave-TKE surface value divides by zero on land}
+  {\CONF{} (code logic); low severity: ocean values are unchanged}
+  {The default surface condition of the same routine sets the surface TKE to at least its minimum value
+   \nml{rn_emin0} (namelist), on land as well, before taking its inverse (\src{ZDF/zdftke.F90:247-248}); wave value of the
+   surface TKE $e_1=\tfrac12(15.8\,\Phi_{oc}/\rho_0)^{2/3}$ \citep[Eq.~21]{breivik2015}}
+  {\src{ZDF/zdftke.F90} (also in MY\_SRC \src{ZDF/zdftke.F90})}
+  {\nml{ln_phioc} (TKE flux from breaking waves, $\Phi_{oc}$) with \nml{nn_bc_surf}${}=0$ (surface TKE \emph{prescribed} from
+   $\Phi_{oc}$; the default \nml{nn_bc_surf}${}=1$ adds $\Phi_{oc}$ as a \emph{flux} instead). In the released NEMO 4.2.3,
+   \nml{ln_phioc} acts only with a coupled $\Phi_{oc}$ (\src{ZDF/zdftke.F90:412}).}
+
+\paragraph{Problem.} NEMO solves the TKE equation in each water column as a tridiagonal system. A prescribed surface value
+$e_1$ is imposed through the first row: lower diagonal 1, upper diagonal 0, main diagonal $1/e_1$
+(\src{ZDF/zdftke.F90:247-250}). When $e_1$ comes from the waves, the code multiplies it by the land/sea mask (1 on sea,
+0 on land), so $e_1=0$ on land and the main diagonal becomes $1/0$ (\src{:418-419}). Without waves, $e_1$ is never below
+\nml{rn_emin0}, so this cannot happen. Sea points are not affected: on land the upper diagonal is 0, and the solver only
+meets $0/\infty$. But a build that traps floating-point exceptions (e.g.\ Intel \nml{-fpe0}, often used for debugging)
+stops at the first step.
+
+\paragraph{Fix.} Drop the land/sea mask, as in the default condition. The land value of $e_1$ is used nowhere else: the
+solver sees it only through the main diagonal, and every other use is masked (viscosity and diffusivity, \src{:691-694};
+TKE penetration below the mixed layer, \src{:485,491}). Land points then hold \nml{rn_emin0}, as they already do
+without waves, also in the restart file.
+\input{generated/W05}
