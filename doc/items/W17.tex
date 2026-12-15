@@ -1,0 +1,22 @@
+\patchitem{W17}{the Bernoulli head acts with the wrong sign}
+  {\CONF\ (code against the equations and the WAVEWATCH III export)}
+  {The Bernoulli head $J$ is added to the mean kinematic pressure, $p/\rho_0+J$ (NEMO 4.2.0 manual,
+   \citealp[Sect.~6.12.6]{madec2022}), so it enters the momentum equation as $-\nabla J$
+   \citep[Eq.~7 and footnote~1, p.~3069]{couvelard2020}. The manual defines $J=g\iint k\,S/\sinh(2kd)\,\mathrm{d}\theta\,
+   \mathrm{d}k\ge0$, and WAVEWATCH III computes and sends it with that sign (\citealp{ww3src}: \texttt{w3iogomd.F90:1649},
+   \texttt{w3ogcmmd.F90:231-238}). Code: the terms collected here are forces added to the momentum trend
+   (\src{DYN/dynspg.F90:159}), e.g.\ the atmospheric pressure enters as $+g\nabla\eta_{ib}$ (l.~111) with
+   $\eta_{ib}=-(p_a-p_{ref})/(\rho_0 g)$ (\src{SBC/sbcapr.F90:140})}
+  {\src{DYN/dynspg.F90}}
+  {\nml{ln_bern_srfc} (Bernoulli head from the wave model); in the released NEMO 4.2.3 only with a coupled wave model}
+
+\paragraph{Problem.} The Bernoulli head $J$ is a depth-uniform wave-induced pressure: it is large under high waves in
+shallow water, and the mean flow should be pushed away from such regions (towards lower $J$). NEMO adds
+$+\nabla J$ to the momentum trend (\src{DYN/dynspg.F90:153-154}), so the flow is pushed towards high $J$, the opposite
+direction. The received field is $J$ itself, positive, as defined in the manual and sent by WAVEWATCH III.
+NEMO~5 computes this term in another routine (\texttt{stp2d.F90}) with the same sign; a separate error there, a wrong
+grid metric in the meridional component, was reported and fixed for NEMO~5.0.3 \citep{nemo790}, but the sign is unchanged
+on the development branch (15 December 2026).
+
+\paragraph{Fix.} Subtract the gradient, $-\nabla J$.
+\input{generated/W17}

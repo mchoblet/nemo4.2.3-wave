@@ -150,8 +150,9 @@ CONTAINS
          !
          IF( ln_wave .and. ln_bern_srfc ) THEN          !== Add J terms: depth-independent Bernoulli head
             DO_2D( 0, 0, 0, 0 )
-               zpgu(ji,jj) = zpgu(ji,jj) + ( bhd_wave(ji+1,jj) - bhd_wave(ji,jj) ) / e1u(ji,jj)   !++ bhd_wave from wave model in m2/s2 [BHD parameters in WW3]
-               zpgv(ji,jj) = zpgv(ji,jj) + ( bhd_wave(ji,jj+1) - bhd_wave(ji,jj) ) / e2v(ji,jj)
+               ! M.C. W17: J adds to the kinematic pressure (p/rho0 + J), so its force is -grad(J); WW3 sends J >= 0
+               zpgu(ji,jj) = zpgu(ji,jj) - ( bhd_wave(ji+1,jj) - bhd_wave(ji,jj) ) / e1u(ji,jj)   !++ bhd_wave from wave model in m2/s2 [BHD parameters in WW3]   ! M.C. W17
+               zpgv(ji,jj) = zpgv(ji,jj) - ( bhd_wave(ji,jj+1) - bhd_wave(ji,jj) ) / e2v(ji,jj)   ! M.C. W17
             END_2D
          ENDIF
          !
