@@ -1,0 +1,15 @@
+\patchitem{W18}{GLS ignores the wave-breaking energy flux without a message}
+  {\CONF\ (code logic); warning only}
+  {Code: $\Phi_{oc}$ is used only in the TKE scheme (\src{ZDF/zdftke.F90:412-434}); the GLS surface condition takes its
+   breaking-wave TKE flux from the friction velocity and the Craig--Banner constant \nml{rn_crban}
+   (\src{ZDF/zdfgls.F90:346,395,1167-1168})}
+  {\src{ZDF/zdfgls.F90}}
+  {\nml{ln_phioc} (TKE flux from breaking waves, $\Phi_{oc}$) with the GLS closure (\nml{ln_zdfgls}), coupled or forced (E01)}
+
+\paragraph{Problem.} With the GLS closure, switching on \nml{ln_phioc} changes nothing: GLS computes the TKE input of breaking
+waves from the wind alone, as $\alpha_{CB}u_*^3$ with $\alpha_{CB}$ set by \nml{rn_crban}, and never reads $\Phi_{oc}$.
+The run gives no sign of this, so a GLS run with \nml{ln_phioc} on looks like a wave run but is not.
+
+\paragraph{Fix.} A warning at the GLS initialisation when \nml{ln_phioc} is on. Using $\Phi_{oc}$ in GLS itself would be a
+new extension.
+\input{generated/W18}

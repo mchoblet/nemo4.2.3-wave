@@ -951,6 +951,9 @@ CONTAINS
       IF( nn_bc_surf < 0   .OR. nn_bc_surf   > 1 )              CALL ctl_stop( 'zdf_gls_init: bad flag: nn_bc_surf is 0 or 1' )
       IF( nn_z0_met  < 0   .OR. nn_z0_met    > 3 )              CALL ctl_stop( 'zdf_gls_init: bad flag: nn_z0_met is 0, 1, 2 or 3' )
       IF( nn_z0_met == 3  .AND. .NOT. (ln_wave .AND. ln_sdw ) ) CALL ctl_stop( 'zdf_gls_init: nn_z0_met=3 requires ln_wave=T and ln_sdw=T' )
+      ! M.C. W18: the wave-to-ocean energy flux (ln_phioc) is used by the TKE scheme only; GLS was silent about it
+      IF( ln_phioc )   CALL ctl_warn( 'zdf_gls_init: ln_phioc=T has no effect with GLS (used by the TKE scheme only);',   &   ! M.C. W18
+         &                            'GLS sets its wave-breaking TKE flux from the friction velocity (rn_crban)' )          ! M.C. W18
       IF( nn_stab_func < 0 .OR. nn_stab_func > 3 )              CALL ctl_stop( 'zdf_gls_init: bad flag: nn_stab_func is 0, 1, 2 and 3' )
       IF( nn_clos      < 0 .OR. nn_clos      > 3 )              CALL ctl_stop( 'zdf_gls_init: bad flag: nn_clos is 0, 1, 2 or 3' )
 
