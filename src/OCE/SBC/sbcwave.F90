@@ -382,6 +382,12 @@ CONTAINS
       IF( ln_sdw .AND. .NOT.ln_stcor )   &                                                                    ! M.C. W07
          &     CALL ctl_warn( 'ln_sdw=T adds the Stokes drift to mass and tracer advection, but ln_stcor=F:',   &   ! M.C. W07
          &                    'the Stokes-Coriolis force, which largely balances the advection, is not applied' )   ! M.C. W07
+      ! M.C. W09: the vortex force is not correct in the released 4.2.3 (fix deferred, see the patch document, App. A):
+      ! M.C. W09: it uses the vorticity of the Stokes drift instead of that of the mean flow, it is dropped without
+      ! M.C. W09: ln_stcor or with the flux form of momentum advection, and it is missing when trends are diagnosed
+      IF( ln_vortex_force )   &                                                                                ! M.C. W09
+         &     CALL ctl_warn( 'ln_vortex_force=T: known error in NEMO 4.2.3, not fixed here: the vortex force uses',   &   ! M.C. W09
+         &                    'the vorticity of the Stokes drift instead of the mean flow (see the patch document)' )   ! M.C. W09
 
       !                             !==  Allocate wave arrays  ==!
       ALLOCATE( ut0sd (jpi,jpj)    , vt0sd (jpi,jpj) )

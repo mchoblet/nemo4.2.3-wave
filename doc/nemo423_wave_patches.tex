@@ -36,6 +36,7 @@ external convention or needs a model run to confirm.
 \input{items/W06}
 \input{items/W07}
 \input{items/W08}
+\input{items/W09}
 
 \part{Forced-mode extensions}\label{part:ext}
 % \input{items/E1}
@@ -45,7 +46,19 @@ external convention or needs a model run to confirm.
 \section{Items not applied}\label{app:deferred}
 Items reviewed and deferred or rejected, with the reason (see also \texttt{STATUS.md}).
 
-\emph{None yet.}
+\paragraph{Vortex force (deferred, 2026-12-15).} Not used in the author's runs, and a correct version needs more than a
+local change. Three defects remain, all in \src{DYN/dynvor.F90}; W09 warns about them at initialisation.
+\begin{enumerate}[leftmargin=1.5em]
+\item Each vorticity routine builds the vorticity and the transported velocity from the same velocity pair. The
+  vortex-force calls pass the Stokes drift, so they add $(f+\zeta_s)\,\boldsymbol{k}\times\boldsymbol{u}_s$, with
+  $\zeta_s$ the vorticity of the Stokes drift, instead of $(f+\zeta)\,\boldsymbol{k}\times\boldsymbol{u}_s$ with the
+  mean-flow vorticity $\zeta$ (\src{:166-200}). Planned fix: give the five vorticity routines an optional second velocity
+  pair from which the vorticity is built, and pass the mean flow in the vortex-force calls.
+\item The vortex force is only added together with the Stokes--Coriolis force (\src{:164-200}), and with the flux form of
+  momentum advection the ``total'' vorticity is Coriolis plus the metric term, so the call adds a metric term of the
+  Stokes drift instead (\src{:1006-1007}). Neither case stops the run.
+\item When momentum trends are diagnosed, the separate diagnostics branch does not add the vortex force (\src{:125-157}).
+\end{enumerate}
 
 \section{Known limitations documented without a code change}\label{app:limits}
 \begin{itemize}[leftmargin=1.5em]

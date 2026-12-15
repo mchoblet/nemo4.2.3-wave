@@ -1,0 +1,14 @@
+\patchitem{W09}{warning: the vortex force is not correct (fix deferred)}
+  {Warning only; the vortex force itself is not fixed here (Appendix~\ref{app:deferred})}
+  {The vortex force is the mean-flow vorticity acting on the Stokes drift, $\boldsymbol{u}_s\times\zeta$, ``where $\zeta$ is
+   the mean flow vorticity'' (NEMO 4.2.0 manual, \citealp[Sect.~6.12.5]{madec2022}; \citealp[Eqs.~7--8]{couvelard2020})}
+  {\src{SBC/sbcwave.F90}}
+  {\nml{ln_vortex_force} (vortex force). The warning changes no result.}
+
+\paragraph{Problem.} The vortex force is computed with the Stokes drift as the only velocity, so it uses the vorticity of
+the Stokes drift instead of that of the mean flow (\src{DYN/dynvor.F90:166-200}). It is also dropped without the
+Stokes--Coriolis force or with the flux form of momentum advection, and when momentum trends are diagnosed.
+A correct version needs the vorticity routines to accept a second velocity; this is deferred (Appendix~\ref{app:deferred}).
+
+\paragraph{Fix.} Warn at initialisation when the vortex force is switched on.
+\input{generated/W09}
