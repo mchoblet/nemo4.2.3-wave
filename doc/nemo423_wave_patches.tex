@@ -68,18 +68,40 @@ local change. Three defects remain, all in \src{DYN/dynvor.F90}; W09 warns about
 \item When momentum trends are diagnosed, the separate diagnostics branch does not add the vortex force (\src{:125-157}).
 \end{enumerate}
 
-\section{Known limitations documented without a code change}\label{app:limits}
+\section{Further limitations noted by Claude during the review}\label{app:limits}
+Found while reviewing the code, left without a code change.
 \begin{itemize}[leftmargin=1.5em]
-\item \textbf{First fields from a coupled wave model} (W08). The released code meant to discard the first wave stresses
-received from the coupler, which can be erroneous, but the test it used never succeeds. No protection exists; this is left
-for the work on the coupled interface.
+\item \textbf{First fields from a coupled wave model} (W08). A comment in the released code says that the first fields
+sent by the coupler ``have very high erroneous values'', and the code was meant to skip them, but its test (time step
+below 1, \src{SBC/sbcwave.F90:285}) is never true. No protection exists; this is left for the work on the coupled interface.
+\item \textbf{Stokes transport estimated from wave height and period.} When the Stokes transport is not received from a
+coupled wave model, both Stokes drift profiles estimate it as $T_s=(2\pi/16)\,H_s^2/T_m$ (\src{SBC/sbcwave.F90:149-150,184};
+\citealp[Eq.~31, p.~2979]{breivik2015}). This holds in deep water and only if $T_m$ is the mean period
+$T_{m01}=m_0/m_1$ of the spectrum; another period (peak, $T_{m02}$, energy period) biases the decay scale of the profile.
+The default profile (without \nml{ln_breivikFV_2016}) uses this estimate even when the transport is coupled.
+\item \textbf{Offline passive tracers.} In the offline tracer mode the stored velocities are used as they are, without the
+Stokes drift (\src{../TOP/TRP/trcadv.F90:92-99}); online, passive tracers are advected by the mean flow plus the Stokes drift
+(\src{../TOP/TRP/trcadv.F90:108-114}).
+\item \textbf{Masks.} Wave fields received from a coupled model are not multiplied by the land/sea mask
+(\src{SBC/sbccpl.F90:1360-1375}), those read from file are (\src{SBC/sbcwave.F90:309-312}). At open boundaries only the
+vertical Stokes velocity (not an input: computed from the divergence of the horizontal Stokes drift,
+\src{SBC/sbcwave.F90:220-235}; it enters tracer advection, \src{TRA/traadv.F90:127}) is set to zero outside the domain
+(\src{SBC/sbcwave.F90:238-239}), not the horizontal one.
+\item \textbf{Grid of the coupled wave stresses.} With \nml{ln_taw} the wave-supported and wave-to-ocean stresses, received at
+T points, are subtracted from the stress at U and V points without interpolation (\src{SBC/sbcmod.F90:464-466}); this is
+right only if the coupler delivers them on the U and V grids.
+\item \textbf{Wave-induced mixing (Qiao).} The added diffusivity
+$B_v=\tfrac{1}{2\sqrt2}H_s\,|\boldsymbol{u}_{s0}|\,e^{3kz}$ (\src{ZDF/zdfswm.F90:65-67}) combines a monochromatic formula
+with the surface Stokes drift of the full spectrum and a mean wavenumber, which likely overestimates it near the surface.
+\item \textbf{Surface mixing length from the wave height.} \nml{ln_mxhsw} acts only together with \nml{ln_sdw}, otherwise
+it is ignored without a message (\src{ZDF/zdftke.F90:564}); its factor 1.6 is empirical.
 \end{itemize}
 
 \section{NEMO 5.0.2: bugs not present in 4.2.3}\label{app:nemo5}
 To be fixed separately (\texttt{NEMO5\_BACKLOG.md}; IDs of the earlier review).
-With \nml{ln_breivikFV_2016} the Stokes drift profile has the wrong sign and magnitude (review W01, \src{SBC/sbcwave.F90:160-176}).
+With \nml{ln_breivikFV_2016} the Stokes drift profile has the wrong sign and magnitude (review W01, \src{SBC/sbcwave.F90:160-176}; reported upstream in October 2026, \href{https://forge.nemo-ocean.eu/nemo/nemo/-/issues/824}{NEMO forge issue \#824}).
 Coupled \nml{ln_zdfswm} uses \nml{wnum} without allocating it (W19). The RK3 Bernoulli $v$-term uses \nml{r1_e1u} instead of
-\nml{r1_e2v} (W05). \nml{ln_vortex_force} without \nml{ln_sdw} reads the unallocated \nml{wsd} (W13).
+\nml{r1_e2v} (W05; fixed for NEMO 5.0.3, \href{https://forge.nemo-ocean.eu/nemo/nemo/-/issues/790}{NEMO forge issue \#790}). \nml{ln_vortex_force} without \nml{ln_sdw} reads the unallocated \nml{wsd} (W13).
 
 \section{Using the patched code}\label{app:use}
 \emph{Filled at the first deployment: building with a configuration's MY\_SRC, new namelist entries.}
