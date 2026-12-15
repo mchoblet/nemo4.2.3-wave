@@ -594,7 +594,7 @@
 !
    ln_charn    = .false.       !  Charnock coefficient read from wave model (IFS only)
    ln_taw      = .false.       !  ocean stress is modified by wave induced stress (coupled mode)
-   ln_phioc    = .false.       !  TKE flux from wave model
+   ln_phioc    = .false.       !  TKE flux from breaking waves (Phi_oc, TKE scheme only), coupled or read from file (sn_phioc)
    ln_bern_srfc= .false.       !  wave induced pressure. Bernoulli head J term
    ln_breivikFV_2016 = .false. !  breivik 2016 vertical stokes profile
    ln_vortex_force = .false.   !  Vortex Force term 
@@ -611,6 +611,7 @@
    sn_wmp      =  'sdw_ecwaves_orca2'    ,        6.         , 'wmp'        ,  .true.  , .true. , 'yearly'  ,  ''              , ''       , ''
    sn_wnum     =  'sdw_ecwaves_orca2'    ,        6.         , 'wave_num'   ,  .true.  , .true. , 'yearly'  ,  ''              , ''       , ''
    sn_tauoc    =  'sdw_ecwaves_orca2'    ,        6.         , 'wave_stress',  .true.  , .true. , 'yearly'  ,  ''              , ''       , ''
+   sn_phioc    =  'sdw_ecwaves_orca2'    ,        6.         , 'phioc'      ,  .true.  , .true. , 'yearly'  ,  ''              , ''       , ''
 /
 !-----------------------------------------------------------------------
 &namberg       !   iceberg parameters                                   (default: OFF)
@@ -1224,7 +1225,7 @@
    !                       !           = 1 weigthed by 1-TANH(10*fr_i)
    !                       !           = 2 weighted by 1-fr_i
    !                       !           = 3 weighted by 1-MIN(1,4*fr_i)   
-   nn_bc_surf   =     1    !  surface condition (0/1=Dir/Neum) ! Only applicable for wave coupling (ln_cplwave=1)
+   nn_bc_surf   =     1    !  surface condition (0/1=Dir/Neum) ! Only applicable with ln_phioc (coupled or forced)
    nn_bc_bot    =     1    !  bottom condition (0/1=Dir/Neum) ! Only applicable for wave coupling (ln_cplwave=1)
 /
 !-----------------------------------------------------------------------

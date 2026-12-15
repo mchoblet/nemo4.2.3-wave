@@ -1,0 +1,23 @@
+\patchitem{E01}{wave-breaking energy flux read from file}
+  {\CONF\ (code logic); new namelist entry \nml{sn_phioc}}
+  {Code: the energy flux $\Phi_{oc}$ is in W\,m$^{-2}$, positive into the ocean: the TKE routine sets negative values to 0 and
+   divides by $\rho_0$ (\src{ZDF/zdftke.F90:417-418,424-425}), and the coupled field is copied unchanged
+   (\src{SBC/sbccpl.F90:1418}). Surface TKE $e_1=\tfrac12(15.8\,\Phi_{oc}/\rho_0)^{2/3}$ \citep[Eq.~21]{breivik2015};
+   flux condition \citep[Eq.~16]{couvelard2020}}
+  {\src{SBC/sbcwave.F90}, \src{ZDF/zdftke.F90} (also in MY\_SRC \src{ZDF/zdftke.F90}), \src{cfgs/SHARED/namelist_ref}}
+  {\nml{ln_phioc} (TKE flux from breaking waves) without a coupled wave model; TKE scheme only}
+
+\paragraph{Problem.} The energy that breaking waves pass to the ocean, $\Phi_{oc}$, sets the surface condition of the TKE
+equation: either the surface TKE value $e_1$ (\nml{nn_bc_surf}${}=0$) or a TKE flux into the top layer
+(\nml{nn_bc_surf}${}=1$, the default). Without it, NEMO sets $e_1$ from the wind stress alone, which is the same value for
+$\Phi_{oc}=100\,\rho_0u_*^3$ \citep[Eq.~17]{breivik2015} with the default coefficient of the wind-driven surface TKE, \nml{rn_ebb}${}=67.83$. In the released
+NEMO 4.2.3, \nml{ln_phioc} acts only with a coupled $\Phi_{oc}$: without coupling the run stops at initialisation
+(\src{SBC/sbcwave.F90:458-461}), and the TKE routine applies the condition only when $\Phi_{oc}$ is coupled
+(\src{ZDF/zdftke.F90:412,784}). Wave models also write $\Phi_{oc}$ to their output, so a forced run could use it.
+
+\paragraph{Fix.} A new namelist entry \nml{sn_phioc} reads $\Phi_{oc}$ from file at each forcing step, in the unit and sign of the
+coupled field, and masks it on land, as the wave stress ratio is read (\src{SBC/sbcwave.F90:281-283}). The TKE routine then
+applies the condition whenever \nml{ln_phioc} is on. Coupled runs are unchanged. The surface TKE then also enters the
+empirical penetration of TKE below the mixed layer (\nml{nn_etau}${}=1$ or 2, \src{ZDF/zdftke.F90:482-491}); \citet[p.~3082]{couvelard2020} used $\Phi_{oc}$
+with \nml{nn_etau}${}=0$. The GLS scheme does not use $\Phi_{oc}$.
+\input{generated/E01}

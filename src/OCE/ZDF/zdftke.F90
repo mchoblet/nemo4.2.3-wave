@@ -84,7 +84,7 @@ MODULE zdftke
    REAL(wp) ::   rn_bshear ! background shear (>0) currently a numerical threshold (do not change it)
    INTEGER  ::   nn_etau   ! type of depth penetration of surface tke (=0/1/2/3)
    INTEGER  ::      nn_htau   ! type of tke profile of penetration (=0/1)
-   INTEGER  ::   nn_bc_surf! surface condition (0/1=Dir/Neum) ! Only applicable for wave coupling
+   INTEGER  ::   nn_bc_surf! surface condition (0/1=Dir/Neum) ! Only applicable with ln_phioc (coupled or forced)   ! M.C. E01
    INTEGER  ::   nn_bc_bot ! surface condition (0/1=Dir/Neum) ! Only applicable for wave coupling
    REAL(wp) ::      rn_efr    ! fraction of TKE surface value which penetrates in the ocean
    LOGICAL  ::   ln_lc     ! Langmuir cells (LC) as a source term of TKE or not
@@ -405,11 +405,11 @@ CONTAINS
       END_3D
       !
       !                     !<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-      !                     !  Surface boundary condition on tke if
-      !                     !  coupling with waves
+      !                     !  Surface boundary condition on tke from   ! M.C. E01
+      !                     !  waves (ln_phioc, coupled or forced)       ! M.C. E01
       !                     !<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
       !
-      IF ( cpl_phioc .and. ln_phioc )  THEN
+      IF ( ln_phioc )  THEN   ! M.C. E01: Phi_oc coupled or read from file (was cpl_phioc .and. ln_phioc)
          SELECT CASE (nn_bc_surf) ! Boundary Condition using surface TKE flux from waves
 
          CASE ( 0 ) ! Dirichlet BC
@@ -782,7 +782,7 @@ CONTAINS
          ENDIF
          WRITE(numout,*) '      Langmuir cells parametrization              ln_lc     = ', ln_lc
          WRITE(numout,*) '         coef to compute vertical velocity of LC     rn_lc  = ', rn_lc
-         IF ( cpl_phioc .and. ln_phioc )  THEN
+         IF ( ln_phioc )  THEN                   ! M.C. E01: coupled or forced
             SELECT CASE( nn_bc_surf)             ! Type of scaling under sea-ice
             CASE( 0 )   ;   WRITE(numout,*) '  nn_bc_surf=0 ==>>> DIRICHLET SBC using surface TKE flux from waves'
             CASE( 1 )   ;   WRITE(numout,*) '  nn_bc_surf=1 ==>>> NEUMANN SBC using surface TKE flux from waves'

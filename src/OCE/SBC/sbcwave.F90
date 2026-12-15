@@ -62,6 +62,7 @@ MODULE sbcwave
    TYPE(FLD), ALLOCATABLE, DIMENSION(:) ::   sf_sd      ! structure of input fields (file informations, fields read) Stokes Drift
    TYPE(FLD), ALLOCATABLE, DIMENSION(:) ::   sf_wn      ! structure of input fields (file informations, fields read) wave number for Qiao
    TYPE(FLD), ALLOCATABLE, DIMENSION(:) ::   sf_tauoc   ! structure of input fields (file informations, fields read) normalized wave stress into the ocean
+   TYPE(FLD), ALLOCATABLE, DIMENSION(:) ::   sf_phioc   ! M.C. E01: structure of input fields, wave-to-ocean energy flux (forced ln_phioc)
 
    REAL(wp), PUBLIC, ALLOCATABLE, DIMENSION(:,:)   ::   cdn_wave        !: Neutral drag coefficient at t-point
    REAL(wp), PUBLIC, ALLOCATABLE, DIMENSION(:,:)   ::   hsw             !: Significant Wave Height at t-point
@@ -281,6 +282,11 @@ CONTAINS
          CALL fld_read( kt, nn_fsbc, sf_tauoc )          ! read stress reduction factor due to wave from external forcing
          tauoc_wave(:,:) = sf_tauoc(1)%fnow(:,:,1) * tmask(:,:,1)
       ENDIF
+
+      IF( ln_phioc .AND. .NOT. cpl_phioc ) THEN    !==  Wave-to-ocean energy flux  ==!   ! M.C. E01: forced Phi_oc
+         CALL fld_read( kt, nn_fsbc, sf_phioc )          ! W m-2, positive into the ocean (negative values set to 0 in zdftke)   ! M.C. E01
+         phioc(:,:) = sf_phioc(1)%fnow(:,:,1) * tmask(:,:,1)                                                                   ! M.C. E01
+      ENDIF
       ! M.C. W08: removed the ln_taw branch: its first part (kt < 1, meant for erroneous first OASIS fields) could never
       ! M.C. W08: run (kt >= nit000 >= 1), the second divided twox/tawx (by 0 where tawx = 0) into arrays used nowhere
 
@@ -340,9 +346,9 @@ CONTAINS
       CHARACTER(len=100)     ::  cn_dir                            ! Root directory for location of drag coefficient files
       TYPE(FLD_N), ALLOCATABLE, DIMENSION(:) ::   slf_i            ! array of namelist informations on the fields to read
       TYPE(FLD_N)            ::  sn_cdg, sn_usd, sn_vsd,  &
-                             &   sn_hsw, sn_wmp, sn_wnum, sn_tauoc    ! informations about the fields to be read
+                             &   sn_hsw, sn_wmp, sn_wnum, sn_tauoc, sn_phioc    ! informations about the fields to be read   ! M.C. E01: sn_phioc
       !
-      NAMELIST/namsbc_wave/ cn_dir, sn_cdg, sn_usd, sn_vsd, sn_hsw, sn_wmp, sn_wnum, sn_tauoc,   &
+      NAMELIST/namsbc_wave/ cn_dir, sn_cdg, sn_usd, sn_vsd, sn_hsw, sn_wmp, sn_wnum, sn_tauoc, sn_phioc,   &   ! M.C. E01: sn_phioc
          &                  ln_cdgw, ln_sdw, ln_tauoc, ln_stcor, ln_charn, ln_taw, ln_phioc,     &
          &                  ln_wave_test, ln_bern_srfc, ln_breivikFV_2016, ln_vortex_force, ln_stshear
       !!---------------------------------------------------------------------
@@ -457,8 +463,14 @@ CONTAINS
          ENDIF
 
          IF( ln_phioc ) THEN                     ! TKE flux
-            IF( .NOT. cpl_phioc ) THEN
-                CALL ctl_stop( 'STOP', 'phioc can be used in coupled mode only' )
+            ! M.C. E01: forced mode: read Phi_oc from file (sn_phioc) instead of stopping ('phioc can be used in coupled mode only')
+            IF( .NOT. cpl_phioc ) THEN                                                                                 ! M.C. E01
+               ALLOCATE( sf_phioc(1), STAT=ierror )           !* allocate and fill sf_phioc with sn_phioc                  ! M.C. E01
+               IF( ierror > 0 )   CALL ctl_stop( 'STOP', 'sbc_wave_init: unable to allocate sf_phioc structure' )     ! M.C. E01
+               !
+                                       ALLOCATE( sf_phioc(1)%fnow(jpi,jpj,1)   )                                       ! M.C. E01
+               IF( sn_phioc%ln_tint )  ALLOCATE( sf_phioc(1)%fdta(jpi,jpj,1,2) )                                       ! M.C. E01
+               CALL fld_fill( sf_phioc, (/ sn_phioc /), cn_dir, 'sbc_wave_init', 'Wave module', 'namsbc_wave' )        ! M.C. E01
             ENDIF
             ALLOCATE( phioc(jpi,jpj) )
             phioc(:,:) = 0._wp
