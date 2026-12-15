@@ -400,6 +400,7 @@ CONTAINS
       LOGICAL ::   ll_sas, ll_opa   ! local logical
       !
       REAL(wp) ::     zthscl        ! wd  tanh scale
+      REAL(wp) ::     ztx, zty      ! M.C. E07: bulk stress at a T point (ln_taw)
       REAL(wp), DIMENSION(jpi,jpj) ::  zwdht, zwght  ! wd dep over wd limit, wgt
       REAL(wp), DIMENSION(jpi,jpj) ::  z2d           ! temporary array used for iom_put
 
@@ -488,14 +489,36 @@ CONTAINS
             &                                'If not requested select ln_tauoc=.false.' )
          !
       ELSEIF( ln_wave .AND. ln_taw .AND. MOD( kt-1, nn_fsbc ) == 0 ) THEN   ! Wave stress reduction   ! M.C. W01
-         utau(:,:) = utau(:,:) - tawx(:,:) + twox(:,:)
-         vtau(:,:) = vtau(:,:) - tawy(:,:) + twoy(:,:)
+         ! M.C. E07: twox, twoy, tawx, tawy are T-point fields (coupled: clgrid='T'; forced: files on the T grid). Average
+         ! M.C. E07: them onto U(i), between T(i) and T(i+1), and V(j), between T(j) and T(j+1), as in W02 (they were added
+         ! M.C. E07: without averaging). taum keeps the bulk modulus (with gustiness) and gets the change of the modulus at
+         ! M.C. E07: T points (it was the modulus of the averaged stress). nn_taw=1 replaces the stress by twox, twoy
+         DO_2D( 0, 0, 0, 0 )                                  ! taum first: it needs the bulk stress            ! M.C. E07
+            ztx = 0.5_wp * ( utau(ji-1,jj) + utau(ji,jj) )                                                    ! M.C. E07
+            zty = 0.5_wp * ( vtau(ji,jj-1) + vtau(ji,jj) )                                                    ! M.C. E07
+            IF( nn_taw == 0 ) THEN                                                                            ! M.C. E07
+               taum(ji,jj) = MAX( 0._wp, taum(ji,jj) + SQRT( ( ztx - tawx(ji,jj) + twox(ji,jj) )**2         &   ! M.C. E07
+                  &                                        + ( zty - tawy(ji,jj) + twoy(ji,jj) )**2 )       &   ! M.C. E07
+                  &                                  - SQRT( ztx*ztx + zty*zty ) )                             ! M.C. E07
+            ELSE                                                                                              ! M.C. E07
+               taum(ji,jj) = SQRT( twox(ji,jj)*twox(ji,jj) + twoy(ji,jj)*twoy(ji,jj) )                        ! M.C. E07
+            ENDIF                                                                                             ! M.C. E07
+         END_2D                                                                                               ! M.C. E07
+         IF( nn_taw == 0 ) THEN                               ! add the correction two - taw                   ! M.C. E07
+            DO_2D( 0, 0, 0, 0 )                                                                               ! M.C. E07
+               utau(ji,jj) = utau(ji,jj) + 0.5_wp * (  twox(ji,jj) - tawx(ji,jj)                       &      ! M.C. E07
+                  &                                  + twox(ji+1,jj) - tawx(ji+1,jj) ) * umask(ji,jj,1)          ! M.C. E07
+               vtau(ji,jj) = vtau(ji,jj) + 0.5_wp * (  twoy(ji,jj) - tawy(ji,jj)                       &      ! M.C. E07
+                  &                                  + twoy(ji,jj+1) - tawy(ji,jj+1) ) * vmask(ji,jj,1)          ! M.C. E07
+            END_2D                                                                                            ! M.C. E07
+         ELSE                                                 ! replace by the ocean-side stress two           ! M.C. E07
+            DO_2D( 0, 0, 0, 0 )                                                                               ! M.C. E07
+               utau(ji,jj) = 0.5_wp * ( twox(ji,jj) + twox(ji+1,jj) ) * umask(ji,jj,1)                        ! M.C. E07
+               vtau(ji,jj) = 0.5_wp * ( twoy(ji,jj) + twoy(ji,jj+1) ) * vmask(ji,jj,1)                        ! M.C. E07
+            END_2D                                                                                            ! M.C. E07
+         ENDIF                                                                                                ! M.C. E07
          CALL lbc_lnk( 'sbcwave', utau, 'U', -1._wp )
          CALL lbc_lnk( 'sbcwave', vtau, 'V', -1._wp )
-         !
-         DO_2D( 0, 0, 0, 0)
-             taum(ji,jj) = sqrt((.5*(utau(ji-1,jj)+utau(ji,jj)))**2 + (.5*(vtau(ji,jj-1)+vtau(ji,jj)))**2)
-         END_2D
          !
          IF( kt == nit000 )   CALL ctl_warn( 'sbc: You are subtracting the wave stress to the ocean.',   &
             &                                'If not requested select ln_taw=.false.' )

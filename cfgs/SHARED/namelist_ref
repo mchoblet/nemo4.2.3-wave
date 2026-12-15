@@ -593,7 +593,8 @@
    ln_wave_test= .false.       !  Test case with constant wave fields
 !
    ln_charn    = .false.       !  Charnock coefficient from wave model (ECMWF, COARE 3.6 bulk), coupled or read from file (sn_charn)
-   ln_taw      = .false.       !  ocean stress is modified by wave induced stress (coupled mode)
+   ln_taw      = .false.       !  ocean stress is modified by wave stress vectors, coupled or read from file (sn_two*, sn_taw*)
+   nn_taw      = 0             !  ln_taw mode: =0 add (two - taw) to the bulk stress; =1 replace it by two (taw not used)
    ln_phioc    = .false.       !  TKE flux from breaking waves (Phi_oc, TKE scheme only), coupled or read from file (sn_phioc)
    ln_bern_srfc= .false.       !  wave induced pressure. Bernoulli head J term
    ln_breivikFV_2016 = .false. !  breivik 2016 vertical stokes profile
@@ -613,6 +614,12 @@
    sn_tauoc    =  'sdw_ecwaves_orca2'    ,        6.         , 'wave_stress',  .true.  , .true. , 'yearly'  ,  ''              , ''       , ''
    sn_phioc    =  'sdw_ecwaves_orca2'    ,        6.         , 'phioc'      ,  .true.  , .true. , 'yearly'  ,  ''              , ''       , ''
    sn_charn    =  'sdw_ecwaves_orca2'    ,        6.         , 'charnock'   ,  .true.  , .true. , 'yearly'  ,  ''              , ''       , ''
+   !                                     ! ln_taw: stresses in N/m2 at T points; only two - taw matters (e.g. two = ocean-side,
+   !                                     ! taw = air-side stress of the wave model); 'U1'/'V1' pairing rotates them on a rotated grid
+   sn_twox     =  'sdw_ecwaves_orca2'    ,        6.         , 'twox'       ,  .true.  , .true. , 'yearly'  ,  ''              , ''       , ''
+   sn_twoy     =  'sdw_ecwaves_orca2'    ,        6.         , 'twoy'       ,  .true.  , .true. , 'yearly'  ,  ''              , ''       , ''
+   sn_tawx     =  'sdw_ecwaves_orca2'    ,        6.         , 'tawx'       ,  .true.  , .true. , 'yearly'  ,  ''              , ''       , ''
+   sn_tawy     =  'sdw_ecwaves_orca2'    ,        6.         , 'tawy'       ,  .true.  , .true. , 'yearly'  ,  ''              , ''       , ''
 /
 !-----------------------------------------------------------------------
 &namberg       !   iceberg parameters                                   (default: OFF)

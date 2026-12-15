@@ -60,6 +60,8 @@ MODULE sbcwave
 
    TYPE(FLD), ALLOCATABLE, DIMENSION(:) ::   sf_cd      ! structure of input fields (file informations, fields read) Drag Coefficient
    TYPE(FLD), ALLOCATABLE, DIMENSION(:) ::   sf_charn   ! M.C. E05: structure of input fields, Charnock parameter (forced ln_charn)
+   TYPE(FLD), ALLOCATABLE, DIMENSION(:) ::   sf_taw     ! M.C. E07: structure of input fields, twox, twoy (, tawx, tawy) (forced ln_taw)
+   INTEGER, PUBLIC ::   nn_taw     ! M.C. E07: ln_taw mode: 0 = add (two - taw) to the stress, 1 = replace the stress by two
    TYPE(FLD), ALLOCATABLE, DIMENSION(:) ::   sf_sd      ! structure of input fields (file informations, fields read) Stokes Drift
    TYPE(FLD), ALLOCATABLE, DIMENSION(:) ::   sf_wn      ! structure of input fields (file informations, fields read) wave number for Qiao
    TYPE(FLD), ALLOCATABLE, DIMENSION(:) ::   sf_tauoc   ! structure of input fields (file informations, fields read) normalized wave stress into the ocean
@@ -279,6 +281,16 @@ CONTAINS
          cdn_wave(:,:) = sf_cd(1)%fnow(:,:,1) * tmask(:,:,1)
       ENDIF
 
+      IF( ln_taw .AND. .NOT. cpl_taw ) THEN        !==  Wave stress vectors  ==!   ! M.C. E07: forced ln_taw
+         CALL fld_read( kt, nn_fsbc, sf_taw )            ! N m-2, eastward / northward at T points   ! M.C. E07
+         twox(:,:) = sf_taw(1)%fnow(:,:,1) * tmask(:,:,1)                                           ! M.C. E07
+         twoy(:,:) = sf_taw(2)%fnow(:,:,1) * tmask(:,:,1)                                           ! M.C. E07
+         IF( nn_taw == 0 ) THEN                          ! taw only needed to add a correction       ! M.C. E07
+            tawx(:,:) = sf_taw(3)%fnow(:,:,1) * tmask(:,:,1)                                        ! M.C. E07
+            tawy(:,:) = sf_taw(4)%fnow(:,:,1) * tmask(:,:,1)                                        ! M.C. E07
+         ENDIF                                                                                      ! M.C. E07
+      ENDIF                                                                                         ! M.C. E07
+
       IF( ln_charn .AND. .NOT. cpl_charn ) THEN    !==  Charnock parameter  ==!   ! M.C. E05: forced Charnock
          CALL fld_read( kt, nn_fsbc, sf_charn )          ! dimensionless, used by the ECMWF bulk algorithm   ! M.C. E05
          charn(:,:) = sf_charn(1)%fnow(:,:,1) * tmask(:,:,1)                                                ! M.C. E05
@@ -348,15 +360,18 @@ CONTAINS
       !!---------------------------------------------------------------------
       INTEGER ::   ierror, ios   ! local integer
       INTEGER ::   ifpr
+      INTEGER ::   jf                    ! M.C. E07: dummy loop index
       !!
       CHARACTER(len=100)     ::  cn_dir                            ! Root directory for location of drag coefficient files
       TYPE(FLD_N), ALLOCATABLE, DIMENSION(:) ::   slf_i            ! array of namelist informations on the fields to read
       TYPE(FLD_N)            ::  sn_cdg, sn_usd, sn_vsd,  &
-                             &   sn_hsw, sn_wmp, sn_wnum, sn_tauoc, sn_phioc, sn_charn    ! informations about the fields to be read   ! M.C. E01: sn_phioc, E05: sn_charn
+                             &   sn_hsw, sn_wmp, sn_wnum, sn_tauoc, sn_phioc, sn_charn,  &   ! M.C. E01: sn_phioc, E05: sn_charn
+                             &   sn_twox, sn_twoy, sn_tawx, sn_tawy   ! informations about the fields to be read   ! M.C. E07
       !
       NAMELIST/namsbc_wave/ cn_dir, sn_cdg, sn_usd, sn_vsd, sn_hsw, sn_wmp, sn_wnum, sn_tauoc, sn_phioc, sn_charn,   &   ! M.C. E01: sn_phioc, E05: sn_charn
          &                  ln_cdgw, ln_sdw, ln_tauoc, ln_stcor, ln_charn, ln_taw, ln_phioc,     &
-         &                  ln_wave_test, ln_bern_srfc, ln_breivikFV_2016, ln_vortex_force, ln_stshear
+         &                  ln_wave_test, ln_bern_srfc, ln_breivikFV_2016, ln_vortex_force, ln_stshear,   &
+         &                  nn_taw, sn_twox, sn_twoy, sn_tawx, sn_tawy                                         ! M.C. E07
       !!---------------------------------------------------------------------
       IF(lwp) THEN
          WRITE(numout,*)
@@ -382,6 +397,7 @@ CONTAINS
          WRITE(numout,*) '      neutral drag coefficient (CORE bulk only)    ln_cdgw = ', ln_cdgw
          WRITE(numout,*) '      charnock coefficient                        ln_charn = ', ln_charn
          WRITE(numout,*) '      Stress modificated by wave                    ln_taw = ', ln_taw
+         WRITE(numout,*) '         mode (0: add two-taw, 1: replace by two)   nn_taw = ', nn_taw                ! M.C. E07
          WRITE(numout,*) '      TKE flux from wave                          ln_phioc = ', ln_phioc
          WRITE(numout,*) '      Surface shear with Stokes drift           ln_stshear = ', ln_stshear
          WRITE(numout,*) '      Test with constant wave fields          ln_wave_test = ', ln_wave_test
@@ -392,6 +408,11 @@ CONTAINS
          &     CALL ctl_warn( 'Ask for wave coupling but ln_cdgw=F, ln_sdw=F, ln_tauoc=F, ln_stcor=F')
       ! M.C. E04: removed the stop of ln_cdgw with any bulk algorithm; sbc_init now stops only with an algorithm
       ! M.C. E04: that ignores the wave drag coefficient (sbcblk: l_blk_cdgw)
+      ! M.C. E07: ln_tauoc and ln_taw both modify the stress; sbc applied only ln_tauoc and skipped ln_taw silently
+      IF( ln_tauoc .AND. ln_taw )   &                                                                            ! M.C. E07
+         &     CALL ctl_stop( 'ln_tauoc and ln_taw both modify the wind stress: choose one' )                      ! M.C. E07
+      IF( ln_taw .AND. ( nn_taw < 0 .OR. nn_taw > 1 ) )   &                                                      ! M.C. E07
+         &     CALL ctl_stop( 'nn_taw must be 0 (add two - taw to the stress) or 1 (replace the stress by two)' )   ! M.C. E07
       IF( ln_stcor .AND. .NOT.ln_sdw )   &
          &     CALL ctl_stop( 'Stokes-Coriolis term calculated only if activated Stokes Drift ln_sdw=T')
       IF( ln_stshear .AND. .NOT.ln_sdw )   &                                                                   ! M.C. E03
@@ -463,9 +484,22 @@ CONTAINS
             charn(:,:) = 0._wp
          ENDIF
          IF( ln_taw ) THEN                     ! wind stress
-            IF( .NOT. cpl_taw ) THEN
-               CALL ctl_stop( 'STOP', 'wind stress from wave model can be used in coupled mode only, use ln_cdgw instead' )
-            ENDIF
+            ! M.C. E07: forced mode: read the stress vectors from file instead of stopping ('coupled mode only');
+            ! M.C. E07: with nn_taw=1 (replace the stress by the wave model's ocean-side stress) only twox, twoy are needed
+            IF( .NOT. cpl_taw ) THEN                                                                                   ! M.C. E07
+               ifpr = 4                                                                                                ! M.C. E07
+               IF( nn_taw == 1 )   ifpr = 2                                                                            ! M.C. E07
+               ALLOCATE( sf_taw(ifpr), STAT=ierror )          !* allocate and fill sf_taw                                  ! M.C. E07
+               IF( ierror > 0 )   CALL ctl_stop( 'STOP', 'sbc_wave_init: unable to allocate sf_taw structure' )       ! M.C. E07
+               ALLOCATE( slf_i(4) )                                                                                    ! M.C. E07
+               slf_i(1) = sn_twox   ;   slf_i(2) = sn_twoy   ;   slf_i(3) = sn_tawx   ;   slf_i(4) = sn_tawy              ! M.C. E07
+               DO jf = 1, ifpr                                                                                         ! M.C. E07
+                                         ALLOCATE( sf_taw(jf)%fnow(jpi,jpj,1)   )                                      ! M.C. E07
+                  IF( slf_i(jf)%ln_tint )  ALLOCATE( sf_taw(jf)%fdta(jpi,jpj,1,2) )                                    ! M.C. E07
+               END DO                                                                                                  ! M.C. E07
+               CALL fld_fill( sf_taw, slf_i(1:ifpr), cn_dir, 'sbc_wave_init', 'Wave module (stress vectors)', 'namsbc_wave' )   ! M.C. E07
+               DEALLOCATE( slf_i )                                                                                     ! M.C. E07
+            ENDIF                                                                                                      ! M.C. E07
             ALLOCATE( tawx(jpi,jpj) )
             ALLOCATE( tawy(jpi,jpj) )
             ALLOCATE( twox(jpi,jpj) )
