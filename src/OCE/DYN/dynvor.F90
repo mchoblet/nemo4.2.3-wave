@@ -135,6 +135,17 @@ CONTAINS
          CASE( np_EET )           ;   CALL vor_eeT( kt, Kmm, ncor, puu(:,:,:,Kmm) , pvv(:,:,:,Kmm) , puu(:,:,:,Krhs), pvv(:,:,:,Krhs) )   ! energy conserving scheme (een with e3t)
          CASE( np_EEN )           ;   CALL vor_een( kt, Kmm, ncor, puu(:,:,:,Kmm) , pvv(:,:,:,Kmm) , puu(:,:,:,Krhs), pvv(:,:,:,Krhs) )   ! energy & enstrophy scheme
          END SELECT
+         ! M.C. W10: add the Stokes-Coriolis trend, with the same scheme as without trend diagnostics;
+         ! M.C. W10: it is diagnosed as part of the planetary vorticity trend
+         IF( ln_stcor ) THEN                                                                                                      ! M.C. W10
+            SELECT CASE( nvor_scheme )                                                                                            ! M.C. W10
+            CASE( np_ENS )           ;   CALL vor_ens( kt, Kmm, ncor, usd, vsd, puu(:,:,:,Krhs), pvv(:,:,:,Krhs) )   ! M.C. W10
+            CASE( np_ENE, np_MIX )   ;   CALL vor_ene( kt, Kmm, ncor, usd, vsd, puu(:,:,:,Krhs), pvv(:,:,:,Krhs) )   ! M.C. W10
+            CASE( np_ENT )           ;   CALL vor_enT( kt, Kmm, ncor, usd, vsd, puu(:,:,:,Krhs), pvv(:,:,:,Krhs) )   ! M.C. W10
+            CASE( np_EET )           ;   CALL vor_eeT( kt, Kmm, ncor, usd, vsd, puu(:,:,:,Krhs), pvv(:,:,:,Krhs) )   ! M.C. W10
+            CASE( np_EEN )           ;   CALL vor_een( kt, Kmm, ncor, usd, vsd, puu(:,:,:,Krhs), pvv(:,:,:,Krhs) )   ! M.C. W10
+            END SELECT                                                                                                            ! M.C. W10
+         ENDIF                                                                                                                    ! M.C. W10
          ztrdu(:,:,:) = puu(:,:,:,Krhs) - ztrdu(:,:,:)
          ztrdv(:,:,:) = pvv(:,:,:,Krhs) - ztrdv(:,:,:)
          CALL trd_dyn( ztrdu, ztrdv, jpdyn_pvo_save, kt, Kmm )

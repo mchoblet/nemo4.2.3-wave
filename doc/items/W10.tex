@@ -1,0 +1,27 @@
+\patchitem{W10}{the Stokes--Coriolis force is dropped when momentum trends are diagnosed}
+  {\CONF\ (code logic: the two branches of the same routine compute different equations)}
+  {Code: without trend diagnostics the Stokes--Coriolis force is added after the vorticity trend
+   (\src{DYN/dynvor.F90:164-201}); the diagnostics branch (\src{DYN/dynvor.F90:125-157}) has no such call. The trend
+   diagnostics are switched on by any of five namelist switches (\src{TRD/trdini.F90:78-80}). The force is part of the
+   momentum equation whenever \nml{ln_stcor} is set (NEMO 4.2.0 manual, \citealp[Sect.~6.12.4]{madec2022})}
+  {\src{DYN/dynvor.F90}}
+  {\nml{ln_stcor} (Stokes--Coriolis force) together with any momentum trend diagnostic (\nml{ln_dyn_trd}, \nml{ln_KE_trd},
+   \nml{ln_dyn_mxl}, \nml{ln_vor_trd}, \nml{ln_glo_trd})}
+
+\paragraph{Problem.} In the vector-invariant form of the momentum equation, the Coriolis force and the rotational part of
+momentum advection form one term, $-(f+\zeta)\,\hat{\boldsymbol z}\times\boldsymbol{u}$, with $f$ the planetary and $\zeta$
+the relative vorticity (NEMO 4.2.0 manual, \citealp[Sect.~5.2]{madec2022}). Each vorticity routine adds one such term to
+the momentum tendency; its arguments choose the vorticity ($f$, $\zeta$ or $f+\zeta$) and the velocity it acts on.
+Without diagnostics, one call adds $-(f+\zeta)\,\hat{\boldsymbol z}\times\boldsymbol{u}$ and, with the
+Stokes--Coriolis force on, a second call adds $-f\,\hat{\boldsymbol z}\times\boldsymbol{u}_s$ (\src{DYN/dynvor.F90:164-201}).
+When momentum trends are diagnosed, the term is built in two parts, each saved as the change it makes to the tendency:
+$-f\,\hat{\boldsymbol z}\times\boldsymbol{u}$, then $-\zeta\,\hat{\boldsymbol z}\times\boldsymbol{u}$ (a metric term with the
+flux form of advection; none for linear dynamics) (\src{DYN/dynvor.F90:125-157}). This branch has no
+$-f\,\hat{\boldsymbol z}\times\boldsymbol{u}_s$. Switching on a diagnostic therefore changes the model: the run with
+diagnostics has no Stokes--Coriolis force, and its diagnosed budget describes that other run. The vortex force is missing in this branch
+as well; it stays missing, since the vortex force itself is deferred (W09, Appendix~\ref{app:deferred}).
+
+\paragraph{Fix.} Add the Stokes--Coriolis force in the diagnostics branch, with the same vorticity scheme as in the branch
+without diagnostics. It is added inside the planetary vorticity part, so the diagnosed planetary vorticity trend is
+$-f\,\hat{\boldsymbol z}\times(\boldsymbol{u}+\boldsymbol{u}_s)$ and the trends still sum to the total.
+\input{generated/W10}
