@@ -384,8 +384,8 @@ CONTAINS
       !                                ! option check
       IF( .NOT.( ln_cdgw .OR. ln_sdw .OR. ln_tauoc .OR. ln_stcor .OR. ln_charn) )   &
          &     CALL ctl_warn( 'Ask for wave coupling but ln_cdgw=F, ln_sdw=F, ln_tauoc=F, ln_stcor=F')
-      IF( ln_cdgw .AND. ln_blk )   &
-         &     CALL ctl_stop( 'drag coefficient read from wave model NOT available yet with aerobulk package')
+      ! M.C. E04: removed the stop of ln_cdgw with any bulk algorithm; sbc_init now stops only with an algorithm
+      ! M.C. E04: that ignores the wave drag coefficient (sbcblk: l_blk_cdgw)
       IF( ln_stcor .AND. .NOT.ln_sdw )   &
          &     CALL ctl_stop( 'Stokes-Coriolis term calculated only if activated Stokes Drift ln_sdw=T')
       IF( ln_stshear .AND. .NOT.ln_sdw )   &                                                                   ! M.C. E03

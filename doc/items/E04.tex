@@ -1,0 +1,21 @@
+\patchitem{E04}{wave drag coefficient with the bulk formulae: stop only where it is ignored}
+  {\CONF\ (code logic); start-up check moved}
+  {Code: the run stops with \nml{ln_cdgw} and any bulk algorithm (\src{SBC/sbcwave.F90:387-388}), although the NCAR algorithm
+   uses the wave drag coefficient (\src{SBC/sbcblk_algo_ncar.F90:121-123,136,180}); COARE~3.0, COARE~3.6, ECMWF and ANDREAS
+   never use it (COARE~3.0 only imports it, \src{SBC/sbcblk_algo_coare3p0.F90:33}). The bulk algorithm is chosen in
+   \src{SBC/sbcblk.F90:254-270}, before the wave namelist is read (\src{SBC/sbcmod.F90:323,350})}
+  {\src{SBC/sbcblk.F90}, \src{SBC/sbcmod.F90}, \src{SBC/sbcwave.F90} (\src{sbcblk.F90} and \src{sbcmod.F90} also in MY\_SRC)}
+  {\nml{ln_cdgw} (neutral 10\,m drag coefficient from the wave model) with bulk formulae (\nml{ln_blk}) or the atmospheric
+   boundary layer (\nml{ln_abl})}
+
+\paragraph{Problem.} With \nml{ln_cdgw}, the momentum flux uses the neutral drag coefficient of the wave model instead of
+the one the bulk algorithm derives from the wind. In the released NEMO 4.2.3 the run stops when \nml{ln_cdgw} is combined
+with bulk formulae, with the message that this is ``not available yet''. Yet the NCAR algorithm has a complete wave branch,
+so the option is blocked where it works. With the atmospheric boundary layer, which uses the same algorithms, there is no
+check at all: COARE, ECMWF and ANDREAS then ignore \nml{ln_cdgw}, without a message.
+
+\paragraph{Fix.} Each bulk algorithm that uses the wave drag coefficient says so at its selection (NCAR here; a configuration
+that adds an algorithm sets the same flag). After the wave namelist is read, the run stops only if \nml{ln_cdgw} is on with
+an algorithm that ignores it, for bulk formulae and the atmospheric boundary layer alike. The NCAR wave branch, corrected
+in W12, can now be used with bulk formulae.
+\input{generated/E04}

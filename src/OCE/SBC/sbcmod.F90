@@ -364,6 +364,10 @@ CONTAINS
                           ln_vortex_force = .false.
                           ln_stshear  = .false.
       ENDIF
+      ! M.C. E04: the wave drag coefficient is used only by the bulk algorithms that set l_blk_cdgw (sbc_blk_init);
+      ! M.C. E04: stop with the others, which would ignore it (was: stop with any bulk algorithm, in sbc_wave_init)
+      IF( ln_cdgw .AND. ( ln_blk .OR. ln_abl ) .AND. .NOT. l_blk_cdgw )   &                                     ! M.C. E04
+         &   CALL ctl_stop( 'sbc_init: ln_cdgw=T, but the chosen bulk algorithm does not use the wave drag coefficient' )   ! M.C. E04
       !
    END SUBROUTINE sbc_init
 

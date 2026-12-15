@@ -104,6 +104,7 @@ MODULE sbcblk
    LOGICAL  ::   ln_COARE_3p6   ! "COARE 3.6" algorithm   (Edson et al. 2013)
    LOGICAL  ::   ln_ECMWF       ! "ECMWF"     algorithm   (IFS cycle 45r1)
    LOGICAL  ::   ln_ANDREAS     ! "ANDREAS"   algorithm   (Andreas et al. 2015)
+   LOGICAL, PUBLIC ::   l_blk_cdgw = .FALSE.   ! M.C. E04: =T if the chosen algorithm uses the wave drag coefficient (ln_cdgw)
    !
    !#LB:
    LOGICAL  ::   ln_Cx_ice_cst             ! use constant air-ice bulk transfer coefficients (value given in namelist's rn_Cd_i, rn_Ce_i & rn_Ch_i)
@@ -254,6 +255,7 @@ CONTAINS
       ioptio = 0
       IF( ln_NCAR      ) THEN
          nblk =  np_NCAR        ;   ioptio = ioptio + 1
+         l_blk_cdgw = .TRUE.                              ! M.C. E04: NCAR uses cdn_wave (sbcblk_algo_ncar)
       ENDIF
       IF( ln_COARE_3p0 ) THEN
          nblk =  np_COARE_3p0   ;   ioptio = ioptio + 1
