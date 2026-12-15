@@ -1,0 +1,19 @@
+\patchitem{E08}{Bernoulli head read from file}
+  {\CONF\ (code logic); new namelist entry \nml{sn_bhd}}
+  {Code: the Bernoulli head $J$ is set only from the coupler (\src{SBC/sbccpl.F90:1428}); otherwise it keeps its initial
+   value 0 (\src{SBC/sbcwave.F90:408}) and no check stops the run. $J$ is in m$^2$\,s$^{-2}$, $J\ge0$, and enters the
+   momentum equation as $-\nabla J$ (W17; \src{DYN/dynspg.F90:153-154}); definition
+   $J=g\iint k\,S/\sinh(2kd)\,\mathrm{d}\theta\,\mathrm{d}k$ (NEMO 4.2.0 manual, \citealp[Sect.~6.12.6]{madec2022})}
+  {\src{SBC/sbcwave.F90}, \src{cfgs/SHARED/namelist_ref}}
+  {\nml{ln_bern_srfc} (Bernoulli head from the wave model) without a coupled wave model}
+
+\paragraph{Problem.} The Bernoulli head is a depth-uniform pressure from the waves, large under high waves in shallow
+water. In the released NEMO 4.2.3 it acts only with a coupled wave model. Without coupling, switching on
+\nml{ln_bern_srfc} keeps $J=0$ and changes nothing, without a message, unlike the other wave options, which stop.
+
+\paragraph{Fix.} A new namelist entry \nml{sn_bhd} reads $J$ from file at each forcing step (m$^2$\,s$^{-2}$, positive,
+as the coupled field) and masks it on land. A forced run with \nml{ln_bern_srfc} now always has a $J$: from the coupler
+or from the file, whose absence stops the run. Wave models that integrate the spectrum (WAVEWATCH III) output $J$; for
+one that does not (WAM), $J$ can be computed offline, for a single wave component $J\approx g\,k\,E/\sinh(2kd)$ with
+$E=H_s^2/16$ the wave variance and $d$ the depth.
+\input{generated/E08}

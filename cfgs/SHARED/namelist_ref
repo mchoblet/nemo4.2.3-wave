@@ -596,7 +596,7 @@
    ln_taw      = .false.       !  ocean stress is modified by wave stress vectors, coupled or read from file (sn_two*, sn_taw*)
    nn_taw      = 0             !  ln_taw mode: =0 add (two - taw) to the bulk stress; =1 replace it by two (taw not used)
    ln_phioc    = .false.       !  TKE flux from breaking waves (Phi_oc, TKE scheme only), coupled or read from file (sn_phioc)
-   ln_bern_srfc= .false.       !  wave induced pressure. Bernoulli head J term
+   ln_bern_srfc= .false.       !  wave induced pressure. Bernoulli head J term, coupled or read from file (sn_bhd)
    ln_breivikFV_2016 = .false. !  breivik 2016 vertical stokes profile
    ln_vortex_force = .false.   !  Vortex Force term 
    ln_stshear  = .false.       !  add the Stokes drift shear to the shear production of turbulence (requires ln_sdw=T)
@@ -620,6 +620,7 @@
    sn_twoy     =  'sdw_ecwaves_orca2'    ,        6.         , 'twoy'       ,  .true.  , .true. , 'yearly'  ,  ''              , ''       , ''
    sn_tawx     =  'sdw_ecwaves_orca2'    ,        6.         , 'tawx'       ,  .true.  , .true. , 'yearly'  ,  ''              , ''       , ''
    sn_tawy     =  'sdw_ecwaves_orca2'    ,        6.         , 'tawy'       ,  .true.  , .true. , 'yearly'  ,  ''              , ''       , ''
+   sn_bhd      =  'sdw_ecwaves_orca2'    ,        6.         , 'bhd'        ,  .true.  , .true. , 'yearly'  ,  ''              , ''       , ''
 /
 !-----------------------------------------------------------------------
 &namberg       !   iceberg parameters                                   (default: OFF)

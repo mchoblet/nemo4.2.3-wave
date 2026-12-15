@@ -61,6 +61,7 @@ MODULE sbcwave
    TYPE(FLD), ALLOCATABLE, DIMENSION(:) ::   sf_cd      ! structure of input fields (file informations, fields read) Drag Coefficient
    TYPE(FLD), ALLOCATABLE, DIMENSION(:) ::   sf_charn   ! M.C. E05: structure of input fields, Charnock parameter (forced ln_charn)
    TYPE(FLD), ALLOCATABLE, DIMENSION(:) ::   sf_taw     ! M.C. E07: structure of input fields, twox, twoy (, tawx, tawy) (forced ln_taw)
+   TYPE(FLD), ALLOCATABLE, DIMENSION(:) ::   sf_bhd     ! M.C. E08: structure of input fields, Bernoulli head (forced ln_bern_srfc)
    INTEGER, PUBLIC ::   nn_taw     ! M.C. E07: ln_taw mode: 0 = add (two - taw) to the stress, 1 = replace the stress by two
    TYPE(FLD), ALLOCATABLE, DIMENSION(:) ::   sf_sd      ! structure of input fields (file informations, fields read) Stokes Drift
    TYPE(FLD), ALLOCATABLE, DIMENSION(:) ::   sf_wn      ! structure of input fields (file informations, fields read) wave number for Qiao
@@ -291,6 +292,11 @@ CONTAINS
          ENDIF                                                                                      ! M.C. E07
       ENDIF                                                                                         ! M.C. E07
 
+      IF( ln_bern_srfc .AND. .NOT. cpl_bhd ) THEN  !==  Bernoulli head  ==!   ! M.C. E08: forced Bernoulli head
+         CALL fld_read( kt, nn_fsbc, sf_bhd )            ! J in m2 s-2, >= 0 (applied as -grad J, W17)   ! M.C. E08
+         bhd_wave(:,:) = sf_bhd(1)%fnow(:,:,1) * tmask(:,:,1)                                          ! M.C. E08
+      ENDIF                                                                                            ! M.C. E08
+
       IF( ln_charn .AND. .NOT. cpl_charn ) THEN    !==  Charnock parameter  ==!   ! M.C. E05: forced Charnock
          CALL fld_read( kt, nn_fsbc, sf_charn )          ! dimensionless, used by the ECMWF bulk algorithm   ! M.C. E05
          charn(:,:) = sf_charn(1)%fnow(:,:,1) * tmask(:,:,1)                                                ! M.C. E05
@@ -366,12 +372,12 @@ CONTAINS
       TYPE(FLD_N), ALLOCATABLE, DIMENSION(:) ::   slf_i            ! array of namelist informations on the fields to read
       TYPE(FLD_N)            ::  sn_cdg, sn_usd, sn_vsd,  &
                              &   sn_hsw, sn_wmp, sn_wnum, sn_tauoc, sn_phioc, sn_charn,  &   ! M.C. E01: sn_phioc, E05: sn_charn
-                             &   sn_twox, sn_twoy, sn_tawx, sn_tawy   ! informations about the fields to be read   ! M.C. E07
+                             &   sn_twox, sn_twoy, sn_tawx, sn_tawy, sn_bhd   ! informations about the fields to be read   ! M.C. E07, E08: sn_bhd
       !
       NAMELIST/namsbc_wave/ cn_dir, sn_cdg, sn_usd, sn_vsd, sn_hsw, sn_wmp, sn_wnum, sn_tauoc, sn_phioc, sn_charn,   &   ! M.C. E01: sn_phioc, E05: sn_charn
          &                  ln_cdgw, ln_sdw, ln_tauoc, ln_stcor, ln_charn, ln_taw, ln_phioc,     &
          &                  ln_wave_test, ln_bern_srfc, ln_breivikFV_2016, ln_vortex_force, ln_stshear,   &
-         &                  nn_taw, sn_twox, sn_twoy, sn_tawx, sn_tawy                                         ! M.C. E07
+         &                  nn_taw, sn_twox, sn_twoy, sn_tawx, sn_tawy, sn_bhd                                 ! M.C. E07, E08: sn_bhd
       !!---------------------------------------------------------------------
       IF(lwp) THEN
          WRITE(numout,*)
@@ -509,6 +515,15 @@ CONTAINS
             twox(:,:) = 0._wp
             twoy(:,:) = 0._wp
          ENDIF
+
+         ! M.C. E08: forced mode: read the Bernoulli head from file (sn_bhd); without it, it stayed 0 without a message
+         IF( ln_bern_srfc .AND. .NOT. cpl_bhd ) THEN                                                                   ! M.C. E08
+            ALLOCATE( sf_bhd(1), STAT=ierror )                !* allocate and fill sf_bhd with sn_bhd                      ! M.C. E08
+            IF( ierror > 0 )   CALL ctl_stop( 'STOP', 'sbc_wave_init: unable to allocate sf_bhd structure' )          ! M.C. E08
+                                    ALLOCATE( sf_bhd(1)%fnow(jpi,jpj,1)   )                                            ! M.C. E08
+            IF( sn_bhd%ln_tint )    ALLOCATE( sf_bhd(1)%fdta(jpi,jpj,1,2) )                                            ! M.C. E08
+            CALL fld_fill( sf_bhd, (/ sn_bhd /), cn_dir, 'sbc_wave_init', 'Wave module', 'namsbc_wave' )              ! M.C. E08
+         ENDIF                                                                                                         ! M.C. E08
 
          IF( ln_phioc ) THEN                     ! TKE flux
             ! M.C. E01: forced mode: read Phi_oc from file (sn_phioc) instead of stopping ('phioc can be used in coupled mode only')
