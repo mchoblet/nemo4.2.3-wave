@@ -2,7 +2,7 @@
   {\CONF\ (code logic: the two free-surface schemes solve different sea surface height equations)}
   {Physics: the sea surface height equation contains the divergence of the depth-integrated Stokes transport, added to the
    term $D$ of Eq.~1.6 (NEMO 4.2.0 manual, \citealp[Sect.~6.12.3]{madec2022}). Code: that divergence is defined in
-   \src{SBC/sbcwave.F90:218-224,242-245} with the same sign as the divergence of the mean-flow transport, and the
+   \src{SBC/sbcwave.F90:220-225,243-246} with the same sign as the divergence of the mean-flow transport, and the
    time-splitting scheme adds it to the sea surface height forcing (\src{DYN/dynspg_ts.F90:422-423})}
   {\src{DYN/sshwzv.F90}}
   {\nml{ln_sdw} (3-D Stokes drift) with the explicit free surface \nml{ln_dynspg_exp}. With the time-splitting free
@@ -25,7 +25,7 @@ $\eta^{t+\Delta t}=\eta^{t-\Delta t}-\texttt{rDt}\,(D+F)$, with $D$ the depth-in
 transport and $F$ the freshwater flux term, so that the bracket becomes $D+F+D_s$, with $D_s$ the depth-integrated divergence
 of the Stokes transport. \texttt{rDt} is the length of that step: $2\Delta t$ for the leapfrog scheme, $\Delta t$ for an
 Euler first step (\src{DOM/domain.F90:322}, \src{step.F90:110-111}). $D_s$ has the sign of $D$
-(\src{SBC/sbcwave.F90:218-224,242-245}): positive when the Stokes transport leaves the column, so the surface falls.
+(\src{SBC/sbcwave.F90:220-225,243-246}): positive when the Stokes transport leaves the column, so the surface falls.
 As in the line above, the result is multiplied by the ocean mask (1 where the column has at least one wet cell, 0 on
 land; \src{DOM/dommsk.F90:189}).
 \input{generated/W11}
