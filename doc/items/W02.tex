@@ -1,21 +1,22 @@
 \patchitem{W02}{the stress ratio is averaged with the wrong neighbour, halving the coastal stress}
   {\CONF{} (code logic)}
-  {Arakawa C grid: U($i$) lies between T($i$) and T($i+1$) (NEMO 4.2.0 manual, \citealp[Fig.~3.1]{madec2022}). NEMO builds its masks this way,
-   \nml{umask(i)=tmask(i)*tmask(i+1)}, \nml{vmask(j)=tmask(j)*tmask(j+1)} (\src{DOM/dommsk.F90:152-153}), places U($i$) half a
-   cell east of T($i$) (\src{USR/usrdef_hgr.F90:125,130}) and interpolates the bulk stress with $i+1$ (\src{SBC/sbcblk.F90:853})}
+  {Arakawa C grid: the zonal velocity point U($i$) lies between the tracer points T($i$) and T($i+1$)
+   (NEMO 4.2.0 manual, \citealp[Fig.~3.1]{madec2022}). NEMO builds its land/sea masks this way: a U point is sea only if
+   T($i$) and T($i+1$) are sea, a V point only if T($j$) and T($j+1$) are (\src{DOM/dommsk.F90:152-153}); it places U($i$)
+   half a cell east of T($i$) (\src{USR/usrdef_hgr.F90:125,130}); and the bulk formulae average the stress from T($i$) and
+   T($i+1$) (\src{SBC/sbcblk.F90:853})}
   {\src{SBC/sbcmod.F90} (also in MY\_SRC \src{METEO/sbcmod.F90})}
-  {\nml{ln_tauoc}, with forced or coupled $\tilde\tau$. The Black Sea wave runs use it: every ocean U point with land to the
-   west and every V point with land to the south.}
+  {\nml{ln_tauoc} (wind stress scaled by the wave-model ratio $\tilde\tau=\tau_{oc}/\tau_a$), with $\tilde\tau$ from a file
+   or from the coupler: every sea U point with land to the west and every sea V point with land to the south.}
 
-\paragraph{Problem.} With \nml{ln_tauoc} the ratio $\tilde\tau=\tau_{oc}/\tau_a$, given at T points, is interpolated to the
-U and V points as $\tfrac12(\tilde\tau_{i}+\tilde\tau_{i-1})$ and $\tfrac12(\tilde\tau_{j}+\tilde\tau_{j-1})$
-(\src{SBC/sbcmod.F90:454-455}). U($i$) lies between T($i$) and T($i+1$): an ocean U point is one whose two T points T($i$), T($i+1$) are ocean
-(\src{DOM/dommsk.F90:152}). The code therefore takes the T point one cell to the west.
-In the open sea the ratio is only shifted by one cell. At the coast it matters: \nml{tauoc_wave} is multiplied by
-\nml{tmask} when it is read (\src{SBC/sbcwave.F90:283}), so an ocean U point whose western T neighbour is land gets
-$\tfrac12\tilde\tau\,\tau_a\approx0.45\,\tau_a$ instead of $0.9\,\tau_a$. The same holds for V points with land to the south.
-The first ocean cell along every western and southern coast thus receives half the wind stress in that direction.
+\paragraph{Problem.} The ratio $\tilde\tau$ is given at T points and has to be interpolated to the U and V points, where the
+stress lives. The code uses $\tfrac12(\tilde\tau_{i}+\tilde\tau_{i-1})$ and $\tfrac12(\tilde\tau_{j}+\tilde\tau_{j-1})$
+(\src{SBC/sbcmod.F90:454-455}), i.e.\ the T point one cell to the west (south) instead of the one to the east (north).
+In the open sea this only shifts the ratio by one cell. At the coast it matters: $\tilde\tau$ is set to 0 on land when it is
+read (\src{SBC/sbcwave.F90:283}), so a sea U point whose western neighbour is land gets $\tfrac12\tilde\tau\,\tau_a\approx
+0.45\,\tau_a$ instead of $0.9\,\tau_a$. The same holds for V points with land to the south. The first sea cell along every
+western and southern coast thus receives half the wind stress in that direction.
 
-\paragraph{Fix.} Average the two T points on either side of the U (V) point, $i$ and $i+1$ ($j$ and $j+1$). Both are ocean
-wherever \nml{umask} (\nml{vmask}) is 1 (\src{DOM/dommsk.F90:152-153}), so no extra masking is needed.
+\paragraph{Fix.} Average the two T points on either side of the U (V) point, $i$ and $i+1$ ($j$ and $j+1$). Both are sea
+wherever the U (V) point is sea (\src{DOM/dommsk.F90:152-153}), so no extra masking is needed.
 \input{generated/W02}

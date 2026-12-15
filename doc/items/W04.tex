@@ -1,21 +1,23 @@
 \patchitem{W04}{the ECMWF bulk algorithm overwrites the wave Charnock parameter}
   {\CONF{} (code logic)}
-  {The routine itself: the \nml{IF (ln_charn)} block just before (\src{SBC/sbcblk_algo_ecmwf.F90:305-309}) and the first
-   guess (\src{:234-238}) choose the wave Charnock \nml{charn}; IFS roughness $z_0=\alpha_M\nu/u_*+\alpha_{ch}u_*^2/g$ with the
-   wave $\alpha_{ch}$ (IFS documentation, \citealp[Chap.~3, Eq.~3.26]{ecmwf2007}, cited at \src{:311};
-   \citealp[p.~3074]{couvelard2020}; \citealp[Eq.~15]{wu2019})}
+  {The routine itself chooses the wave value for the roughness length, both in the first guess (\src{SBC/sbcblk_algo_ecmwf.F90:234-238})
+   and in the iteration, just before the line that overwrites it (\src{:305-309}); the IFS roughness
+   $z_0=\alpha_M\nu/u_*+\alpha_{ch}u_*^2/g$ uses the Charnock parameter $\alpha_{ch}$ from the wave model
+   (IFS documentation, \citealp[Chap.~3, Eq.~3.26]{ecmwf2007}, cited at \src{:311}; \citealp[p.~3074]{couvelard2020};
+   \citealp[Eq.~15]{wu2019})}
   {\src{SBC/sbcblk_algo_ecmwf.F90}}
-  {\nml{ln_blk} with \nml{ln_ECMWF} and \nml{ln_charn} (coupled only in 4.2.3, \src{SBC/sbcwave.F90:433-436}; \nml{charn} is
-   received at \src{SBC/sbccpl.F90:1401}). The Black Sea runs use COARE~3.6 and are unchanged.}
+  {Bulk formulae with the ECMWF algorithm (\nml{ln_blk}, \nml{ln_ECMWF}) and \nml{ln_charn} (Charnock parameter from the
+   wave model). In the released NEMO 4.2.3, \nml{ln_charn} acts only with a coupled Charnock parameter
+   (\src{SBC/sbcwave.F90:433-436}, received at \src{SBC/sbccpl.F90:1401}).}
 
-\paragraph{Problem.} In every iteration of the ECMWF bulk algorithm the roughness is first computed with the wave
-Charnock \nml{charn} when \nml{ln_charn} is set, and then recomputed on the next line with the constant
-\nml{charn0_ecmwf}${}=0.018$ (\src{SBC/sbcblk_algo_ecmwf.F90:310}). The wave value only enters the first guess, which the
-iterations forget, so \nml{ln_charn} has almost no effect. A young sea with $\alpha_{ch}=0.03$ should raise the neutral
-drag coefficient at $U_{10}=10$\,m\,s$^{-1}$ from $1.45\times10^{-3}$ to $1.63\times10^{-3}$ (+13\,\% stress; neutral iteration
-of the same formula).
+\paragraph{Problem.} The ECMWF algorithm iterates on the friction velocity $u_*$ and the roughness length $z_0$. In each
+iteration $z_0$ is first computed with the wave Charnock parameter when \nml{ln_charn} is set, and then recomputed on the
+next line with the constant 0.018 (\src{SBC/sbcblk_algo_ecmwf.F90:310}). The wave value only enters the first guess, which
+the iterations forget, so \nml{ln_charn} has almost no effect. A young sea with $\alpha_{ch}=0.03$ should raise the neutral
+drag coefficient at $U_{10}=10$\,m\,s$^{-1}$ from $1.45\times10^{-3}$ to $1.63\times10^{-3}$ (+13\,\% stress; neutral
+iteration of the same formula).
 
-\paragraph{Fix.} Delete the overwriting line, so the \nml{IF (ln_charn)} block decides, as in the first guess. The cap
-$z_0\le1$\,mm (same lines) is left as it is; it limits $C_D$ to $1.89\times10^{-3}$, reached from about 15\,m\,s$^{-1}$
-with $\alpha_{ch}=0.03$, and is treated separately.
+\paragraph{Fix.} Delete the overwriting line, so the wave value chosen just before is kept, as in the first guess. The cap
+$z_0\le1$\,mm (same lines) is left as it is; it limits the drag coefficient to $1.89\times10^{-3}$, reached from about
+15\,m\,s$^{-1}$ with $\alpha_{ch}=0.03$, and is treated separately.
 \input{generated/W04}
