@@ -303,7 +303,8 @@ CONTAINS
          ztmp2  = u_star*u_star
          ztmp1  = znu_a/u_star
          IF (ln_charn) THEN ! Charnock value if wave coupling
-            z0  = MIN( ABS( alpha_M*ztmp1 + charn*ztmp2/grav ) , 0.001_wp)
+            ! M.C. W13: no 1 mm cap with the wave Charnock (IFS Cy31r1 Eq. 3.26 has none); only the safety bounds of the first guess
+            z0  = MIN( MAX( ABS( alpha_M*ztmp1 + charn*ztmp2/grav ), 1.E-9 ) , 1._wp )   ! M.C. W13
          ELSE
             z0  = MIN( ABS( alpha_M*ztmp1 + charn0_ecmwf*ztmp2/grav ) , 0.001_wp)
          ENDIF
