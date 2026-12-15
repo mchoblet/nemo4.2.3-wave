@@ -29,6 +29,8 @@ MODULE sbcblk_algo_coare3p6
    USE in_out_manager, ONLY: nit000  ! I/O manager
    USE sbc_phy         ! Catalog of functions for physical/meteorological parameters in the marine boundary layer
    USE sbcblk_skin_coare ! cool-skin/warm layer scheme (CSWL_ECMWF) !LB
+   USE sbc_oce,        ONLY: ln_charn   ! M.C. E06: Charnock parameter from the wave model
+   USE sbcwave,        ONLY: charn      ! M.C. E06: (coupled, or read from file: sn_charn)
 
    IMPLICIT NONE
    PRIVATE
@@ -223,7 +225,11 @@ CONTAINS
       ztmp1   = LOG(10._wp*10000._wp) !       "                    "               "
       u_star = 0.035_wp*Ubzu*ztmp1/ztmp0       ! (u* = 0.035*Un10)
 
-      z0     = charn_coare3p6(U_zu)*u_star*u_star/grav + 0.11_wp*znu_a/u_star
+      IF( ln_charn ) THEN   ! M.C. E06: wave Charnock parameter instead of the wind-speed formula
+         z0  = charn*u_star*u_star/grav + 0.11_wp*znu_a/u_star                                     ! M.C. E06
+      ELSE                                                                                          ! M.C. E06
+         z0  = charn_coare3p6(U_zu)*u_star*u_star/grav + 0.11_wp*znu_a/u_star                      ! M.C. E06 (indent)
+      ENDIF                                                                                         ! M.C. E06
       z0     = MIN( MAX(ABS(z0), 1.E-9) , 1._wp )                      ! (prevents FPE from stupid values from masked region later on)
 
       z0t    = 1._wp / ( 0.1_wp*EXP(vkarmn/(0.00115/(vkarmn/ztmp1))) )
@@ -289,7 +295,11 @@ CONTAINS
 
          !! Roughness lengthes z0, z0t (z0q = z0t) :
          ztmp2 = u_star/vkarmn*LOG(10./z0)                                 ! Neutral wind speed at 10m
-         z0    = charn_coare3p6(ztmp2)*ztmp1/grav + 0.11_wp*znu_a/u_star   ! Roughness length (eq.6) [ ztmp1==u*^2 ]
+         IF( ln_charn ) THEN   ! M.C. E06: wave Charnock parameter instead of the wind-speed formula
+            z0 = charn*ztmp1/grav + 0.11_wp*znu_a/u_star                     ! Roughness length (eq.6)   ! M.C. E06
+         ELSE                                                                                             ! M.C. E06
+            z0 = charn_coare3p6(ztmp2)*ztmp1/grav + 0.11_wp*znu_a/u_star   ! Roughness length (eq.6) [ ztmp1==u*^2 ]   ! M.C. E06 (indent)
+         ENDIF                                                                                            ! M.C. E06
          z0     = MIN( MAX(ABS(z0), 1.E-9) , 1._wp )                      ! (prevents FPE from stupid values from masked region later on)
 
          ztmp1 = ( znu_a / (z0*u_star) )**0.72_wp     ! COARE3.6-specific! (1./Re_r)^0.72 (Re_r: roughness Reynolds number) COARE3.6-specific!

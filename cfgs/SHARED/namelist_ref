@@ -592,7 +592,7 @@
    ln_tauoc    = .false.       !  ocean stress is modified by wave induced stress
    ln_wave_test= .false.       !  Test case with constant wave fields
 !
-   ln_charn    = .false.       !  Charnock coefficient from wave model (ECMWF bulk only), coupled or read from file (sn_charn)
+   ln_charn    = .false.       !  Charnock coefficient from wave model (ECMWF, COARE 3.6 bulk), coupled or read from file (sn_charn)
    ln_taw      = .false.       !  ocean stress is modified by wave induced stress (coupled mode)
    ln_phioc    = .false.       !  TKE flux from breaking waves (Phi_oc, TKE scheme only), coupled or read from file (sn_phioc)
    ln_bern_srfc= .false.       !  wave induced pressure. Bernoulli head J term

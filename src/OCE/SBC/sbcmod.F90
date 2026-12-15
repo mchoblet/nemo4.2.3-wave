@@ -368,7 +368,7 @@ CONTAINS
       ! M.C. E04: stop with the others, which would ignore it (was: stop with any bulk algorithm, in sbc_wave_init)
       IF( ln_cdgw .AND. ( ln_blk .OR. ln_abl ) .AND. .NOT. l_blk_cdgw )   &                                     ! M.C. E04
          &   CALL ctl_stop( 'sbc_init: ln_cdgw=T, but the chosen bulk algorithm does not use the wave drag coefficient' )   ! M.C. E04
-      ! M.C. E05: the same for the wave Charnock parameter, used only by the algorithms that set l_blk_charn (ECMWF)
+      ! M.C. E05: the same for the wave Charnock parameter, used only by the algorithms that set l_blk_charn (ECMWF, COARE 3.6: E06)
       IF( ln_charn .AND. ( ln_blk .OR. ln_abl ) .AND. .NOT. l_blk_charn )   &                                   ! M.C. E05
          &   CALL ctl_stop( 'sbc_init: ln_charn=T, but the chosen bulk algorithm does not use the wave Charnock parameter' )   ! M.C. E05
       !

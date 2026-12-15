@@ -1,0 +1,22 @@
+\patchitem{E06}{COARE 3.6 bulk: use the wave Charnock parameter}
+  {\CONF\ (code logic); effect on the fluxes \PLAU}
+  {Code: COARE~3.6 takes the Charnock parameter from the 10\,m neutral wind,
+   $\alpha_{ch}=\min(0.0017\,U_{10N}-0.005,\ 0.028)$ (\src{SBC/sbcblk_algo_coare3p6.F90:386}; \citealp[Eq.~13, p.~1598]{edson2013}, who print $m=0.017$\,s\,m$^{-1}$
+   for the slope 0.0017: only the code value gives their $\alpha_{ch}$ of 0.011--0.018 and the levelling off at 0.028
+   above 18\,m\,s$^{-1}$), in the first guess and in each iteration of the roughness length
+   $z_0=\alpha_{ch}u_*^2/g+0.11\,\nu/u_*$ (\src{:226,292}); its heat and moisture roughness depends on $z_0$ through the
+   roughness Reynolds number (\src{:295-296})}
+  {\src{SBC/sbcblk_algo_coare3p6.F90}, \src{SBC/sbcblk.F90} (also in MY\_SRC), \src{cfgs/SHARED/namelist_ref}}
+  {COARE~3.6 bulk formulae (\nml{ln_COARE_3p6}) with \nml{ln_charn} (Charnock parameter from the wave model, coupled or
+   from file, E05)}
+
+\paragraph{Problem.} In the released NEMO 4.2.3, the Charnock parameter of the wave model acts only in the ECMWF bulk
+algorithm. COARE~3.6 always uses its wind-speed formula, the same at a given wind whatever the sea state. Since E05 the
+run stops when \nml{ln_charn} is combined with COARE~3.6. The algorithm also contains a wave-age formula
+(\src{:390-405}), which is never called.
+
+\paragraph{Fix.} With \nml{ln_charn}, use the wave Charnock parameter in place of the wind-speed formula, at the same two
+places, and declare COARE~3.6 as an algorithm that uses it (flag of E05). Without \nml{ln_charn} nothing changes. Unlike
+in the ECMWF algorithm, the change reaches the heat and evaporation fluxes as well: a rougher sea lowers the heat
+roughness length in COARE~3.6 (\src{:295-296}). The wave-age formula, which needs the peak wave period, is not used here.
+\input{generated/E06}

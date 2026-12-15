@@ -263,6 +263,7 @@ CONTAINS
       ENDIF
       IF( ln_COARE_3p6 ) THEN
          nblk =  np_COARE_3p6   ;   ioptio = ioptio + 1
+         l_blk_charn = .TRUE.                             ! M.C. E06: COARE 3.6 uses charn with ln_charn (sbcblk_algo_coare3p6)
       ENDIF
       IF( ln_ECMWF     ) THEN
          nblk =  np_ECMWF       ;   ioptio = ioptio + 1
