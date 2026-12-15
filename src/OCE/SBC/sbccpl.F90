@@ -1379,6 +1379,11 @@ CONTAINS
       !                                                      ! ========================= !
          IF( srcv(jpr_wnum)%laction .AND. ln_zdfswm ) wnum(:,:) = frcv(jpr_wnum)%z3(:,:,1)
 
+         ! M.C. W14: Stokes transport, received before the call to sbc_stokes below, which uses it (ln_breivikFV_2016);
+         ! M.C. W14: it was copied after the call, so sbc_stokes used the previous value (undefined at the first step)
+         IF( srcv(jpr_tusd)%laction .AND. ln_breivikFV_2016 )   tusd(:,:) = frcv(jpr_tusd)%z3(:,:,1)   ! M.C. W14
+         IF( srcv(jpr_tvsd)%laction .AND. ln_breivikFV_2016 )   tvsd(:,:) = frcv(jpr_tvsd)%z3(:,:,1)   ! M.C. W14
+
          ! Calculate the 3D Stokes drift both in coupled and not fully uncoupled mode
          IF( srcv(jpr_sdrftx)%laction .OR. srcv(jpr_sdrfty)%laction .OR. &
              srcv(jpr_wper)%laction .OR. srcv(jpr_hsig)%laction )   THEN
@@ -1422,15 +1427,7 @@ CONTAINS
       !                                                      ! ========================= !
       IF( srcv(jpr_bhd)%laction .AND. ln_bern_srfc )   bhd_wave(:,:) = frcv(jpr_bhd)%z3(:,:,1)
       !
-      !                                                      ! ========================= !
-      !                                                      !   Stokes transport u dir  !
-      !                                                      ! ========================= !
-      IF( srcv(jpr_tusd)%laction .AND. ln_breivikFV_2016 )    tusd(:,:) = frcv(jpr_tusd)%z3(:,:,1)
-      !
-      !                                                      ! ========================= !
-      !                                                      !   Stokes transport v dir  !
-      !                                                      ! ========================= !
-      IF( srcv(jpr_tvsd)%laction .AND. ln_breivikFV_2016 )     tvsd(:,:) = frcv(jpr_tvsd)%z3(:,:,1)
+      ! M.C. W14: the Stokes transport (tusd, tvsd) is now received above, before sbc_stokes uses it
       !
       !  Fields received by SAS when OASIS coupling
       !  (arrays no more filled at sbcssm stage)

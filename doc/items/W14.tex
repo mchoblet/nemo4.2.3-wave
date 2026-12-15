@@ -1,0 +1,21 @@
+\patchitem{W14}{coupled Stokes transport: used before it is received}
+  {\CONF\ (code logic: order of statements)}
+  {Code: with \nml{ln_breivikFV_2016} and a coupled Stokes transport, the 3-D Stokes drift is computed from the received
+   transport (\src{SBC/sbcwave.F90:144-145,151}); in the routine that receives the coupled fields, that computation is
+   called (\src{SBC/sbccpl.F90:1385}) before the transport is copied from the coupler (\src{SBC/sbccpl.F90:1428,1433}).
+   The transport arrays are allocated without an initial value (\src{SBC/sbcwave.F90:398})}
+  {\src{SBC/sbccpl.F90}}
+  {Coupled wave model (OASIS) sending the Stokes transport (\nml{sn_rcv_tusd}, \nml{sn_rcv_tvsd}), with
+   \nml{ln_sdw} (3-D Stokes drift) and \nml{ln_breivikFV_2016} (Stokes drift profile of \citealp{breivik2016})}
+
+\paragraph{Problem.} The Stokes drift profile \nml{ln_breivikFV_2016} decays with depth on a scale set by the surface
+Stokes drift $\boldsymbol{u}_{s0}$ and the depth-integrated Stokes transport $\boldsymbol{T}_s$, with wavenumber
+$k=|\boldsymbol{u}_{s0}|/(6|\boldsymbol{T}_s|)$ (\citealp[Eq.~23 with $\beta=1$, p.~51]{breivik2016}; \src{SBC/sbcwave.F90:151}). When a wave model sends $\boldsymbol{T}_s$, NEMO
+copies the newly received surface drift, computes the profile, and only then copies the newly received transport. Each
+time new wave fields arrive, the profile therefore combines the new surface drift with the previous transport, until
+the next surface-forcing step recomputes it. At the
+first time step the previous transport has never been set, so the profile is computed from undefined values.
+
+\paragraph{Fix.} Copy the Stokes transport from the coupler before the Stokes drift profile is computed, together with the
+other wave fields it uses.
+\input{generated/W14}
