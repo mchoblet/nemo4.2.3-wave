@@ -598,7 +598,7 @@
    ln_bern_srfc= .false.       !  wave induced pressure. Bernoulli head J term
    ln_breivikFV_2016 = .false. !  breivik 2016 vertical stokes profile
    ln_vortex_force = .false.   !  Vortex Force term 
-   ln_stshear  = .false.       !  include stokes shear in EKE computation
+   ln_stshear  = .false.       !  add the Stokes drift shear to the shear production of turbulence (requires ln_sdw=T)
 !
    cn_dir      = './'      !  root directory for the waves data location
    !___________!_________________________!___________________!___________!_____________!________!___________!__________________!__________!_______________!

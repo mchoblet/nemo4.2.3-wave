@@ -63,7 +63,9 @@ CONTAINS
       !!--------------------------------------------------------------------
       !
       DO jk = 2, jpkm1                 !* Shear production at uw- and vw-points (energy conserving form)
-         IF ( cpl_sdrftx .AND. ln_stshear )  THEN       ! Surface Stokes Drift available  ===>>>  shear + stokes drift contibution
+         ! M.C. E03: the Stokes drift profile exists whenever ln_sdw=T (read from file or coupled; checked in sbc_wave_init);
+         ! M.C. E03: the condition was cpl_sdrftx .AND. ln_stshear, so a Stokes drift read from file was ignored
+         IF ( ln_stshear )  THEN       ! Stokes Drift available  ===>>>  shear + stokes drift contibution   ! M.C. E03
             DO_2D( nn_hls, nn_hls-1, nn_hls, nn_hls-1 )
                zsh2u(ji,jj) = ( p_avm(ji+1,jj,jk) + p_avm(ji,jj,jk) )        &
                   &         * ( uu (ji,jj,jk-1,Kmm) -   uu (ji,jj,jk,Kmm)    &

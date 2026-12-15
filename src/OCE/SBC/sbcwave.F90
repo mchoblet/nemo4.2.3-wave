@@ -388,6 +388,8 @@ CONTAINS
          &     CALL ctl_stop( 'drag coefficient read from wave model NOT available yet with aerobulk package')
       IF( ln_stcor .AND. .NOT.ln_sdw )   &
          &     CALL ctl_stop( 'Stokes-Coriolis term calculated only if activated Stokes Drift ln_sdw=T')
+      IF( ln_stshear .AND. .NOT.ln_sdw )   &                                                                   ! M.C. E03
+         &     CALL ctl_stop( 'Stokes drift shear (ln_stshear) requires the Stokes Drift ln_sdw=T')              ! M.C. E03
       ! M.C. W07: ln_sdw alone adds the Stokes drift to mass and tracer advection; the Stokes-Coriolis force
       ! M.C. W07: largely balances this advection (Wu et al. 2019), so warn when the force is off
       IF( ln_sdw .AND. .NOT.ln_stcor )   &                                                                    ! M.C. W07
