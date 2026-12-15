@@ -59,6 +59,7 @@ MODULE sbcwave
    INTEGER ::   jp_wmp   ! index of mean wave period            (s)      at T-point
 
    TYPE(FLD), ALLOCATABLE, DIMENSION(:) ::   sf_cd      ! structure of input fields (file informations, fields read) Drag Coefficient
+   TYPE(FLD), ALLOCATABLE, DIMENSION(:) ::   sf_charn   ! M.C. E05: structure of input fields, Charnock parameter (forced ln_charn)
    TYPE(FLD), ALLOCATABLE, DIMENSION(:) ::   sf_sd      ! structure of input fields (file informations, fields read) Stokes Drift
    TYPE(FLD), ALLOCATABLE, DIMENSION(:) ::   sf_wn      ! structure of input fields (file informations, fields read) wave number for Qiao
    TYPE(FLD), ALLOCATABLE, DIMENSION(:) ::   sf_tauoc   ! structure of input fields (file informations, fields read) normalized wave stress into the ocean
@@ -278,6 +279,11 @@ CONTAINS
          cdn_wave(:,:) = sf_cd(1)%fnow(:,:,1) * tmask(:,:,1)
       ENDIF
 
+      IF( ln_charn .AND. .NOT. cpl_charn ) THEN    !==  Charnock parameter  ==!   ! M.C. E05: forced Charnock
+         CALL fld_read( kt, nn_fsbc, sf_charn )          ! dimensionless, used by the ECMWF bulk algorithm   ! M.C. E05
+         charn(:,:) = sf_charn(1)%fnow(:,:,1) * tmask(:,:,1)                                                ! M.C. E05
+      ENDIF
+
       IF( ln_tauoc .AND. .NOT. cpl_wstrf ) THEN    !==  Wave induced stress  ==!
          CALL fld_read( kt, nn_fsbc, sf_tauoc )          ! read stress reduction factor due to wave from external forcing
          tauoc_wave(:,:) = sf_tauoc(1)%fnow(:,:,1) * tmask(:,:,1)
@@ -346,9 +352,9 @@ CONTAINS
       CHARACTER(len=100)     ::  cn_dir                            ! Root directory for location of drag coefficient files
       TYPE(FLD_N), ALLOCATABLE, DIMENSION(:) ::   slf_i            ! array of namelist informations on the fields to read
       TYPE(FLD_N)            ::  sn_cdg, sn_usd, sn_vsd,  &
-                             &   sn_hsw, sn_wmp, sn_wnum, sn_tauoc, sn_phioc    ! informations about the fields to be read   ! M.C. E01: sn_phioc
+                             &   sn_hsw, sn_wmp, sn_wnum, sn_tauoc, sn_phioc, sn_charn    ! informations about the fields to be read   ! M.C. E01: sn_phioc, E05: sn_charn
       !
-      NAMELIST/namsbc_wave/ cn_dir, sn_cdg, sn_usd, sn_vsd, sn_hsw, sn_wmp, sn_wnum, sn_tauoc, sn_phioc,   &   ! M.C. E01: sn_phioc
+      NAMELIST/namsbc_wave/ cn_dir, sn_cdg, sn_usd, sn_vsd, sn_hsw, sn_wmp, sn_wnum, sn_tauoc, sn_phioc, sn_charn,   &   ! M.C. E01: sn_phioc, E05: sn_charn
          &                  ln_cdgw, ln_sdw, ln_tauoc, ln_stcor, ln_charn, ln_taw, ln_phioc,     &
          &                  ln_wave_test, ln_bern_srfc, ln_breivikFV_2016, ln_vortex_force, ln_stshear
       !!---------------------------------------------------------------------
@@ -444,8 +450,14 @@ CONTAINS
             cdn_wave(:,:) = 0._wp
          ENDIF
          IF( ln_charn ) THEN                     ! wave drag
-            IF( .NOT. cpl_charn ) THEN
-               CALL ctl_stop( 'STOP', 'Charnock based wind stress can be used in coupled mode only' )
+            ! M.C. E05: forced mode: read the Charnock parameter from file (sn_charn) instead of stopping ('coupled mode only')
+            IF( .NOT. cpl_charn ) THEN                                                                                 ! M.C. E05
+               ALLOCATE( sf_charn(1), STAT=ierror )           !* allocate and fill sf_charn with sn_charn                  ! M.C. E05
+               IF( ierror > 0 )   CALL ctl_stop( 'STOP', 'sbc_wave_init: unable to allocate sf_charn structure' )     ! M.C. E05
+               !
+                                       ALLOCATE( sf_charn(1)%fnow(jpi,jpj,1)   )                                       ! M.C. E05
+               IF( sn_charn%ln_tint )  ALLOCATE( sf_charn(1)%fdta(jpi,jpj,1,2) )                                       ! M.C. E05
+               CALL fld_fill( sf_charn, (/ sn_charn /), cn_dir, 'sbc_wave_init', 'Wave module', 'namsbc_wave' )        ! M.C. E05
             ENDIF
             ALLOCATE( charn(jpi,jpj) )
             charn(:,:) = 0._wp

@@ -1,0 +1,21 @@
+\patchitem{E05}{wave Charnock parameter read from file}
+  {\CONF\ (code logic); new namelist entry \nml{sn_charn}; start-up check}
+  {Code: the run stops with \nml{ln_charn} unless the Charnock parameter is coupled (\src{SBC/sbcwave.F90:433-436}); the
+   coupled field is copied unchanged (\src{SBC/sbccpl.F90:1406}) and used only by the ECMWF algorithm, in the roughness
+   length $z_0=\alpha_M\nu/u_*+\alpha_{ch}u_*^2/g$ (\src{SBC/sbcblk_algo_ecmwf.F90:234-235,305-306};
+   \citealp[Chap.~3, Eq.~3.26]{ecmwf2007})}
+  {\src{SBC/sbcwave.F90}, \src{SBC/sbcblk.F90}, \src{SBC/sbcmod.F90} (the last two also in MY\_SRC),
+   \src{cfgs/SHARED/namelist_ref}}
+  {\nml{ln_charn} (Charnock parameter $\alpha_{ch}$ from the wave model) without a coupled wave model}
+
+\paragraph{Problem.} The Charnock parameter $\alpha_{ch}$ sets the roughness of the sea surface felt by the wind, and so the
+drag. A wave model computes it from the sea state: young, steep waves are rougher than the constant
+$\alpha_{ch}=0.018$ the ECMWF algorithm uses otherwise (\src{SBC/sbcblk_algo_ecmwf.F90:42}). In the released NEMO 4.2.3, \nml{ln_charn} acts only with a
+coupled Charnock parameter: without coupling the run stops at initialisation. Wave models also write it to their output.
+With another bulk algorithm, \nml{ln_charn} is ignored without a message.
+
+\paragraph{Fix.} A new namelist entry \nml{sn_charn} reads $\alpha_{ch}$ from file at each forcing step and masks it on land,
+as for the wave drag coefficient (\src{SBC/sbcwave.F90:276-279}). The ECMWF algorithm then uses it (W04, W13 made the
+wave value act). As in E04, each algorithm that uses the parameter says so at its selection (here ECMWF), and the run
+stops if \nml{ln_charn} is on with an algorithm that ignores it. Coupled runs with the ECMWF algorithm are unchanged.
+\input{generated/E05}

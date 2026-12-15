@@ -105,6 +105,7 @@ MODULE sbcblk
    LOGICAL  ::   ln_ECMWF       ! "ECMWF"     algorithm   (IFS cycle 45r1)
    LOGICAL  ::   ln_ANDREAS     ! "ANDREAS"   algorithm   (Andreas et al. 2015)
    LOGICAL, PUBLIC ::   l_blk_cdgw = .FALSE.   ! M.C. E04: =T if the chosen algorithm uses the wave drag coefficient (ln_cdgw)
+   LOGICAL, PUBLIC ::   l_blk_charn = .FALSE.  ! M.C. E05: =T if the chosen algorithm uses the wave Charnock parameter (ln_charn)
    !
    !#LB:
    LOGICAL  ::   ln_Cx_ice_cst             ! use constant air-ice bulk transfer coefficients (value given in namelist's rn_Cd_i, rn_Ce_i & rn_Ch_i)
@@ -265,6 +266,7 @@ CONTAINS
       ENDIF
       IF( ln_ECMWF     ) THEN
          nblk =  np_ECMWF       ;   ioptio = ioptio + 1
+         l_blk_charn = .TRUE.                             ! M.C. E05: ECMWF uses charn (sbcblk_algo_ecmwf)
       ENDIF
       IF( ln_ANDREAS     ) THEN
          nblk =  np_ANDREAS       ;   ioptio = ioptio + 1
