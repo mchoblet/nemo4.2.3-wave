@@ -1,8 +1,8 @@
 \patchitem{E02}{Langmuir cells use the Stokes drift read from file}
   {\CONF\ (code logic: condition of the branch); changes results of forced runs with \nml{ln_lc} and \nml{ln_sdw}}
   {Code: the Langmuir velocity scale uses the surface Stokes drift only if it is coupled (\src{ZDF/zdftke.F90:292}), although
-   the same array is filled from file with \nml{ln_sdw} (\src{SBC/sbcwave.F90:311-312}) and from the coupler
-   (\src{SBC/sbccpl.F90:1360}); otherwise it uses the wind estimate $u_s=0.016\,U_{10}$ (\src{ZDF/zdftke.F90:308-317}).
+   the same array is filled from file with \nml{ln_sdw} (\src{SBC/sbcwave.F90:311-312}) and from the coupler, there
+   also only with \nml{ln_sdw} (\src{SBC/sbccpl.F90:1355,1360}); otherwise it uses the wind estimate $u_s=0.016\,U_{10}$ (\src{ZDF/zdftke.F90:308-317}).
    Langmuir scheme as in \citet[Sect.~2.3.2, pp.~3072--3073]{couvelard2020}}
   {\src{ZDF/zdftke.F90} (also in MY\_SRC \src{ZDF/zdftke.F90})}
   {\nml{ln_lc} (Langmuir cells as a TKE source) together with \nml{ln_sdw} (Stokes drift read from file)}
@@ -13,8 +13,12 @@ scale $u_s$, the surface Stokes drift: the depth is where the potential energy o
 the surface Stokes drift along the wind stress, and 0 when the two point against each other (\src{:302-306}). Without
 them, $u_s=0.016\,U_{10}$, with $U_{10}$ derived from the stress with a fixed air density and drag coefficient
 (\src{:210-211,313}). In the released NEMO 4.2.3 the wave value is used only with a coupled Stokes drift: a run that reads
-the Stokes drift from file falls back on the wind estimate, without a message, although the Stokes drift is there.
+the Stokes drift from file falls back on the wind estimate, without a message, although the Stokes drift is there. Conversely, a coupled run with
+\nml{ln_sdw} off takes the wave branch with a Stokes drift that is never filled (0), and gets no Langmuir source at all.
 
-\paragraph{Fix.} Take the wave branch whenever the surface Stokes drift is available, from file or coupled. Coupled runs and
-runs without waves are unchanged. \nml{ocean.output} now says which velocity scale the scheme uses.
+\paragraph{Fix.} Take the wave branch whenever \nml{ln_sdw} is on (Stokes drift from file or coupled), the wind estimate
+otherwise. Runs without waves and coupled runs with \nml{ln_sdw} on are unchanged; a coupled run with \nml{ln_sdw} off
+now gets the wind estimate. \nml{ocean.output} says which velocity scale the scheme uses. The second box is a follow-up
+commit (\nml{E02 follow-up}), which narrowed the first condition to \nml{ln_sdw}.
 \input{generated/E02}
+\input{generated/E02fu}

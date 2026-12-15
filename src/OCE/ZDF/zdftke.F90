@@ -289,9 +289,10 @@ CONTAINS
          !
          !                       !* Langmuir velocity scale
          !
-         ! M.C. E02: use the surface Stokes drift whenever the wave fields provide it, read from file (ln_sdw) or coupled;
-         ! M.C. E02: the condition was cpl_sdrftx, so a forced Stokes drift was ignored and the wind estimate below used
-         IF ( ln_sdw .OR. cpl_sdrftx )  THEN       ! Surface Stokes Drift available   ! M.C. E02
+         ! M.C. E02: use the surface Stokes drift whenever the wave fields provide it, read from file or coupled (ln_sdw);
+         ! M.C. E02: the condition was cpl_sdrftx, so a forced Stokes drift was ignored and the wind estimate below used.
+         ! M.C. E02: Not cpl_sdrftx: the coupled Stokes drift is stored only with ln_sdw (sbccpl), else it stays 0
+         IF ( ln_sdw )  THEN       ! Surface Stokes Drift available   ! M.C. E02
             !                                ! Craik-Leibovich velocity scale Wlc = ( u* u_s )^1/2    with u* = (taum/rho0)^1/2
             !                                ! associated kinetic energy : 1/2 (Wlc)^2 = u* u_s
             !                                ! more precisely, it is the dot product that must be used :
@@ -785,7 +786,7 @@ CONTAINS
          WRITE(numout,*) '      Langmuir cells parametrization              ln_lc     = ', ln_lc
          WRITE(numout,*) '         coef to compute vertical velocity of LC     rn_lc  = ', rn_lc
          IF( ln_lc ) THEN                                                                                        ! M.C. E02
-            IF( ln_sdw .OR. cpl_sdrftx ) THEN                                                                    ! M.C. E02
+            IF( ln_sdw ) THEN                                                                                    ! M.C. E02
                WRITE(numout,*) '         LC velocity scale from the surface Stokes drift of the wave fields'   ! M.C. E02
             ELSE                                                                                                 ! M.C. E02
                WRITE(numout,*) '         LC velocity scale from the wind stress (u_s = 0.016 U10)'             ! M.C. E02
