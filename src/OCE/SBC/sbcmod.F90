@@ -387,6 +387,8 @@ CONTAINS
       INTEGER, INTENT(in) ::   kt   ! ocean time step
       INTEGER, INTENT(in) ::   Kbb, Kmm   ! ocean time level indices
       INTEGER  ::   jj, ji          ! dummy loop argument
+      INTEGER        ::   ibad            ! M.C. W03: number of ocean points where tauoc_wave is replaced
+      INTEGER, SAVE  ::   ibad_prev = 0   ! M.C. W03: same number at the previous update (log only when it changes)
       !
       LOGICAL ::   ll_sas, ll_opa   ! local logical
       !
@@ -450,6 +452,19 @@ CONTAINS
       ! M.C. W01: the forcing (blk, abl, flx, cpl) recomputes utau, vtau, taum only when MOD(kt-1,nn_fsbc)==0 and they
       ! M.C. W01: keep their value in between, so modifying them at every step compounded the change (tau*r**n)
       IF( ln_wave .AND. ln_tauoc .AND. MOD( kt-1, nn_fsbc ) == 0 ) THEN   ! Wave stress reduction   ! M.C. W01
+         ! M.C. W03: safeguard. tauoc_wave = tau_oc/tau_a is close to 1. At ocean points a value outside (0,2] (0 from a
+         ! M.C. W03: land/sea mask mismatch, a fill value, NaN: every comparison with NaN is false) is replaced by 1 (bulk stress)
+         ibad = COUNT( tmask_i(:,:) == 1._wp .AND. .NOT.( tauoc_wave(:,:) > 0._wp .AND. tauoc_wave(:,:) <= 2._wp ) )  ! M.C. W03
+         WHERE( tmask(:,:,1) == 1._wp .AND. .NOT.( tauoc_wave(:,:) > 0._wp .AND. tauoc_wave(:,:) <= 2._wp ) )   &      ! M.C. W03
+            &   tauoc_wave(:,:) = 1._wp                                                                             ! M.C. W03
+         CALL mpp_sum( 'sbcmod', ibad )                                                                           ! M.C. W03
+         IF( ibad /= ibad_prev ) THEN                                                                             ! M.C. W03
+            IF(lwp) WRITE(numout,*) '   sbc: kt = ', kt, ' ln_tauoc safeguard: tauoc_wave outside (0,2] at ', ibad,   &   ! M.C. W03
+               &                    ' ocean points, set to 1'                                                     ! M.C. W03
+            IF( ibad_prev == 0 )   CALL ctl_warn( 'sbc: invalid tauoc_wave (<=0, >2 or NaN) at ocean points,',   &   ! M.C. W03
+               &                                  'set to 1 (no wave effect there); check the sn_tauoc file' )      ! M.C. W03
+            ibad_prev = ibad                                                                                      ! M.C. W03
+         ENDIF                                                                                                    ! M.C. W03
          ! M.C. W02: U(i) lies between T(i) and T(i+1) (V(j) between T(j) and T(j+1)); tauoc_wave is masked, so the
          ! M.C. W02: former T(i-1) / T(j-1) neighbour halved the stress at ocean points with land to the west / south
          DO_2D( 0, 0, 0, 0)

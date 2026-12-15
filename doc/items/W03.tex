@@ -1,0 +1,25 @@
+\patchitem{W03}{safeguard against invalid wave stress ratios at ocean points}
+  {\textbf{Safeguard}, not a bug fix: the code is correct for a valid input file; this makes it robust to an invalid one}
+  {NEMO already protects other forcing in the same way: sea-over-land filling of interpolated forcing, ``to avoid spurious
+   fluxes in coastal or near-coastal areas'' (\src{SBC/fldread.F90:1226-1328}); bounds on $z_0$ that ``prevent FPE from stupid
+   values from masked region'' (\src{SBC/sbcblk_algo_coare3p6.F90:227,293}); floors on the wave period and wavenumber
+   (\src{SBC/sbcwave.F90:150,184,188}); $\Phi_{oc}\ge0$ (\src{ZDF/zdftke.F90:417}); a plausibility check of the humidity
+   input at the first step (\src{SBC/sbcblk.F90:516-530})}
+  {\src{SBC/sbcmod.F90} (also in MY\_SRC \src{METEO/sbcmod.F90})}
+  {\nml{ln_tauoc}, forced or coupled. Changes the result only where the $\tilde\tau$ field is invalid at an ocean point;
+   otherwise it costs one global integer sum per stress update.}
+
+\paragraph{Problem.} With \nml{ln_tauoc} the bulk stress is multiplied by $\tilde\tau=\tau_{oc}/\tau_a$
+(Breivik et al.\ 2015, Eq.~34), which is close to 1: below 1 while the waves grow, above 1 while they decay. A wave field
+on a different land/sea mask, or interpolated across the coast, can hold 0, a fill value or NaN at a wet model point.
+A ratio of two small stresses can also become very large at light wind (Couvelard et al.\ 2020, p.~3075); the Black Sea
+$\tilde\tau$ has to be derived from the CMEMS fields as such a ratio. \nml{tauoc_wave} is used as read (\src{SBC/sbcwave.F90:283},
+coupled: \src{SBC/sbccpl.F90:1391}), so such a point gets no wind stress, a huge one or NaN, without any message.
+The sea-over-land filling of \nml{fld_read} does not help here: it runs only with on-the-fly interpolation and a
+land/sea mask file named in \nml{sn_tauoc} (\src{SBC/fldread.F90:60,994}).
+
+\paragraph{Fix.} Before the stress is modified, every ocean value outside $(0,2]$ is set to 1, i.e.\ the plain bulk stress
+there. The number of replaced points is written to \nml{ocean.output} whenever it changes, with a \nml{ctl_warn} the first
+time. NaN is caught because every comparison with NaN is false; this needs IEEE-conforming compiler flags (not
+\nml{-ffast-math}, Intel \nml{-fp-model precise} or \nml{strict}).
+\input{generated/W03}
