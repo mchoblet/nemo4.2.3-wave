@@ -656,11 +656,13 @@ CONTAINS
       srcv(jpr_sdrftx)%clname = 'O_Sdrfx'    ! Stokes drift in the u direction
       IF( TRIM(sn_rcv_sdrfx%cldes ) == 'coupled' )  THEN
          srcv(jpr_sdrftx)%laction = .TRUE.
+         srcv(jpr_sdrftx)%nsgn    = -1.      ! M.C. W23: vector on the model grid: change of sign at the north fold
          cpl_sdrftx = .TRUE.
       ENDIF
       srcv(jpr_sdrfty)%clname = 'O_Sdrfy'    ! Stokes drift in the v direction
       IF( TRIM(sn_rcv_sdrfy%cldes ) == 'coupled' )  THEN
          srcv(jpr_sdrfty)%laction = .TRUE.
+         srcv(jpr_sdrfty)%nsgn    = -1.      ! M.C. W23
          cpl_sdrfty = .TRUE.
       ENDIF
       srcv(jpr_wper)%clname = 'O_WPer'       ! mean wave period
@@ -714,6 +716,7 @@ CONTAINS
          srcv(jpr_tawx)%laction = .TRUE.
          srcv(jpr_tawy)%laction = .TRUE.
          cpl_taw = .TRUE.
+         srcv( (/jpr_twox,jpr_twoy,jpr_tawx,jpr_tawy/) )%nsgn = -1.   ! M.C. W23: vectors on the model grid, as the Stokes drift
          ! M.C. E07: grid of the received stresses (it was ignored): 'U,V' is used as received, 'T' is averaged onto U, V (sbcmod)
          SELECT CASE( TRIM( sn_rcv_taw%clvgrd ) )                                                        ! M.C. E07
          CASE( 'T'   )   ;   l_taw_uv = .FALSE.                                                          ! M.C. E07

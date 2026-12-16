@@ -1,0 +1,20 @@
+\patchitem{W23}{coupled wave vectors keep their sign across the north fold}
+  {Bug fix (code logic)}
+  {On global grids with a north fold, the components of a vector change sign across the fold (NEMO 4.2.0 manual,
+   \citealp[App.~E]{madec2022}; in the code \nml{-1} ``the sign change across the north fold'', \src{SBC/fldread.F90:74}). NEMO does this for
+   other vectors at T points, marked ``vector field at T point'': the wind (\src{SBC/sbcblk.F90:352}) and the Stokes drift read from file
+   (\src{SBC/sbcwave.F90:515}); for the wind stress read from file (\src{SBC/sbcflx.F90:122-123}); and for coupled vectors, the
+   wind stress (\src{SBC/sbccpl.F90:418}) and the currents sent (\src{:942,960}). Coupled fields keep their sign by default
+   (\src{:394}), and the coupled wave vectors were left so. NEMO 5.0.2 changes the sign of the coupled Stokes drift
+   (\src{SBC/sbccpl.F90:1285} of that version)}
+  {\src{SBC/sbccpl.F90}}
+  {Coupled Stokes drift (\nml{sn_rcv_sdrfx}, \nml{sn_rcv_sdrfy}) or wave stress vectors (\nml{sn_rcv_taw}) on a grid with a north fold;
+   regional grids are not affected}
+
+\paragraph{Problem.} The halo beyond the north fold is filled with the received values without the change of sign
+(\src{SBC/cpl_oasis3.F90:433}). Where the Stokes drift is averaged across the fold onto V points, the two values then nearly cancel. The stress vectors
+need the sign change since E07, which averages them in the same way.
+
+\paragraph{Fix.} Set the sign change for the Stokes drift and the wave stress vectors. Coupled vectors are not rotated by NEMO: the
+wave model or the coupler has to send the components along the NEMO grid.
+\input{generated/W23}
