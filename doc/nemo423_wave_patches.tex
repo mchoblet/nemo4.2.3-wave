@@ -97,9 +97,12 @@ coupled wave model, both Stokes drift profiles estimate it as $T_s=(2\pi/16)\,H_
 \citealp[Eq.~31, p.~2979]{breivik2015}). This holds in deep water and only if $T_m$ is the mean period
 $T_{m01}=m_0/m_1$ of the spectrum; another period (peak, $T_{m02}$, energy period) biases the decay scale of the profile.
 The default profile (without \nml{ln_breivikFV_2016}) uses this estimate even when the transport is coupled.
-\item \textbf{Offline passive tracers.} In the offline tracer mode the stored velocities are used as they are, without the
-Stokes drift (\src{../TOP/TRP/trcadv.F90:92-99}); online, passive tracers are advected by the mean flow plus the Stokes drift
-(\src{../TOP/TRP/trcadv.F90:108-114}).
+\item \textbf{Offline passive tracers.} The offline tracer mode uses the stored transports as they are and adds no Stokes drift
+(\src{../TOP/TRP/trcadv.F90:92-99}). The default input, the effective transports \nml{uocetr_eff} and \nml{vocetr_eff}
+(\src{cfgs/SHARED/namelist_ref:1120-1121}), already contains it if the online run used \nml{ln_sdw} (\src{TRA/traadv.F90:121-127,159-160}).
+Other stored velocities do not. The divergence from which the offline mode computes the sea surface height
+(\src{../OFF/dtadyn.F90:157-164}) must come from the same effective transports; the output \nml{hdiv} is that of the mean flow alone
+(\src{DIA/diawri.F90:402}).
 \item \textbf{Masks.} Wave fields received from a coupled model are not multiplied by the land/sea mask
 (\src{SBC/sbccpl.F90:1360-1375}), those read from file are (\src{SBC/sbcwave.F90:309-312}). At open boundaries only the
 vertical Stokes velocity (not an input: computed from the divergence of the horizontal Stokes drift,
