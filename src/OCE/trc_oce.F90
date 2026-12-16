@@ -237,7 +237,7 @@ CONTAINS
       INTEGER  ::   jk, pjl            ! levels
       REAL(wp) ::   zhext              ! deepest level till which light penetrates
       REAL(wp) ::   zprec = 15._wp     ! precision to reach -LOG10(1.e-15)
-      REAL(wp) ::   zem                ! temporary scalar 
+      REAL(wp), DIMENSION(jpkm1) ::   zem   ! shallowest bottom (w-depth) of each level over the sea columns   ! M.C. O01
       !!----------------------------------------------------------------------
       !
       ! It is not necessary to compute anything below the following depth
@@ -245,17 +245,16 @@ CONTAINS
       !
       ! Level of light extinction
       pjl = jpkm1
+      ! M.C. O01: the light is cut off below one level for all columns, so this level must be deep enough in every sea column.
+      ! M.C. O01: It was the first level deep enough in one column of the local subdomain, so with terrain-following levels it cut
+      ! M.C. O01: off the light on the shelf, and it depended on the domain decomposition (forge #372)
+      DO jk = 1, jpkm1                                                                           ! M.C. O01
+         zem(jk) = MINVAL( gdepw_0(:,:,jk+1), mask = tmask(:,:,jk) > 0._wp )   ! (HUGE if there is no sea at this level)   ! M.C. O01
+      END DO                                                                                     ! M.C. O01
+      CALL mpp_min( 'trc_oce_ext_lev', zem )                                 ! over all MPI processes                      ! M.C. O01
       DO jk = jpkm1, 1, -1
-         IF(SUM(tmask(:,:,jk)) > 0 ) THEN
-            zem = MAXVAL( gdepw_0(:,:,jk+1) * tmask(:,:,jk) )
-            IF( zem >= zhext )   pjl = jk                       ! last T-level reached by Qsr
-         ELSE
-            pjl = jk                                            ! or regional sea-bed depth 
-         ENDIF
+         IF( zem(jk) >= zhext )   pjl = jk                       ! last T-level reached by Qsr, or regional sea-bed depth   ! M.C. O01
       END DO
-      ! M.C. O01: the loop sees only the local subdomain; take the deepest level over all MPI processes,
-      ! M.C. O01: otherwise the result depends on the domain decomposition (forge #372)
-      CALL mpp_max( 'trc_oce_ext_lev', pjl )                    ! M.C. O01
       !
    END FUNCTION trc_oce_ext_lev
 

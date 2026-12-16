@@ -7,8 +7,9 @@
    (\href{https://forge.nemo-ocean.eu/nemo/nemo/-/issues/372}{NEMO forge issue \#372}), already in NEMO 5
    (\src{TRA/traqsr.F90:1206} of NEMO 5.0.2)}
   {\src{trc_oce.F90}}
-  {Penetrating solar radiation (\nml{ln_traqsr}) with the 2-band, RGB or bio-model light, run on more than one MPI
-   process, when the depth of a model level varies between columns (terrain-following or partial bottom cells);
+  {Penetrating solar radiation (\nml{ln_traqsr}) with the 2-band, RGB or bio-model light, when the depth of a
+   model level varies between columns: with partial bottom cells on more than one MPI process, with terrain-following levels
+   on any number of processes;
    also the light of the TOP optical model (\src{../TOP/trcopt.F90:332})}
 
 \paragraph{Problem.} Penetrating solar radiation heats only the levels above an extinction level, chosen at start-up
@@ -17,11 +18,21 @@ column (\src{trc_oce.F90:248-255}; heating set to zero below, \src{TRA/traqsr.F9
 searches only its own subdomain, so where level depths vary between columns the level differs between subdomains.
 With terrain-following levels, a subdomain with one deep column cuts off the light in its shelf columns a few tens of
 metres down, while a shelf-only subdomain keeps it to the sea bed; with partial bottom cells only the bottom level
-changes. Results thus depend on the MPI decomposition. Reported by Robert Hartmann on the NEMO forum.
+changes. Results thus depend on the MPI decomposition. Reported by Robert Hartmann on the NEMO forum. The cut-off on the shelf is
+wrong in itself: on a 30\,m deep shelf next to a 5000\,m deep basin with 50 terrain-following levels, the light stops at
+level 24, 14\,m deep, where about 80\,\% of the blue light is left.
 
-\paragraph{Fix.} After the search, the deepest extinction level over all MPI processes is taken, as the NEMO team
-proposed (forge issue \#372) and as NEMO 5 does. The reduction sits inside the function, not after its three calls in
-\src{TRA/traqsr.F90} (lines 401, 425, 435, where the forum reply places it), so that the TOP optical model, which calls
-the same function, is fixed too. A deeper level only adds levels where the light is negligible; with a shelf anywhere
-in a terrain-following domain it becomes the deepest model level. Runs on a single process are unchanged.
+\paragraph{Fix.} The level is now the shallowest one that reaches below the extinction depth in \emph{every} sea column:
+for each level, the smallest depth of its lower face over the sea columns of all MPI processes is compared with the extinction
+depth. No column loses light, and the level does not depend on the decomposition. The search sits inside the function, not after
+its three calls in \src{TRA/traqsr.F90} (lines 401, 425, 435), so that the TOP optical model, which calls the same function, is
+fixed too. With terrain-following levels and a shelf the level becomes the deepest model level; with partial bottom cells it can be one
+level deeper than in NEMO 4.2.3, where the light is negligible.
+
+This goes further than the fix proposed by the NEMO team (forge issue \#372) and used in NEMO 5, which keeps the search in each
+subdomain and takes the deepest of their levels. The first commit did the same (first box). All processes then use one level, but with
+terrain-following levels the light on the shelf is still cut off when every subdomain, or the only one, contains a deep
+column: level 24 on one process and 50 on two or more in the example above. The second box is a follow-up commit
+(\nml{O01 follow-up}).
 \input{generated/O01}
+\input{generated/O01fu}
