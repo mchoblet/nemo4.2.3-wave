@@ -398,6 +398,7 @@ CONTAINS
       INTEGER, SAVE  ::   ibad_prev = 0   ! M.C. W03: same number at the previous update (log only when it changes)
       !
       LOGICAL ::   ll_sas, ll_opa   ! local logical
+      LOGICAL ::   ll_newtau        ! M.C. W01: =T if the forcing has just recomputed the stress
       !
       REAL(wp) ::     zthscl        ! wd  tanh scale
       REAL(wp) ::     ztx, zty      ! M.C. E07: bulk stress at a T point (ln_taw)
@@ -460,8 +461,10 @@ CONTAINS
       IF( ln_mixcpl )          CALL sbc_cpl_rcv   ( kt, nn_fsbc, nn_ice, Kbb, Kmm )  ! forced-coupled mixed formulation after forcing
       !
       ! M.C. W01: the forcing (blk, abl, flx, cpl) recomputes utau, vtau, taum only when MOD(kt-1,nn_fsbc)==0 and they
-      ! M.C. W01: keep their value in between, so modifying them at every step compounded the change (tau*r**n)
-      IF( ln_wave .AND. ln_tauoc .AND. MOD( kt-1, nn_fsbc ) == 0 ) THEN   ! Wave stress reduction   ! M.C. W01
+      ! M.C. W01: keep their value in between, so modifying them at every step compounded the change (tau*r**n).
+      ! M.C. W01: The user routine (ln_usr) is called, and has to set the stress, at every step
+      ll_newtau = MOD( kt-1, nn_fsbc ) == 0 .OR. nsbc == jp_usr                                 ! M.C. W01
+      IF( ln_wave .AND. ln_tauoc .AND. ll_newtau ) THEN   ! Wave stress reduction   ! M.C. W01
          ! M.C. W03: safeguard. tauoc_wave = tau_oc/tau_a is close to 1. At ocean points a value outside (0,2] (0 from a
          ! M.C. W03: land/sea mask mismatch, a fill value, NaN: every comparison with NaN is false) is replaced by 1 (bulk stress)
          ibad = COUNT( tmask_i(:,:) == 1._wp .AND. .NOT.( tauoc_wave(:,:) > 0._wp .AND. tauoc_wave(:,:) <= 2._wp ) )  ! M.C. W03
@@ -494,7 +497,7 @@ CONTAINS
          IF( kt == nit000 )   CALL ctl_warn( 'sbc: You are subtracting the wave stress to the ocean.',   &
             &                                'If not requested select ln_tauoc=.false.' )
          !
-      ELSEIF( ln_wave .AND. ln_taw .AND. MOD( kt-1, nn_fsbc ) == 0 ) THEN   ! Wave stress reduction   ! M.C. W01
+      ELSEIF( ln_wave .AND. ln_taw .AND. ll_newtau ) THEN   ! Wave stress reduction   ! M.C. W01
          ! M.C. E07: twox, twoy, tawx, tawy are at T points (from file; coupled with grid 'T' in sn_rcv_taw) or at U, V points
          ! M.C. E07: (coupled with grid 'U,V': l_taw_uv). T-point fields are averaged onto U(i), between T(i) and T(i+1), and V(j),
          ! M.C. E07: between T(j) and T(j+1), as in W02 (they were added without averaging); U, V fields are used as received.

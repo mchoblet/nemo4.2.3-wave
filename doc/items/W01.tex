@@ -27,4 +27,9 @@ The manual describes the same: fluxes computed every \nml{nn_fsbc} steps (NEMO 4
 \paragraph{Fix.} Apply the correction only on the steps where the stress has just been recomputed, with the same condition
 as the forcing routines. The coupled interface asks for exactly this: the stress ``need[s] to be reset before each call of
 the ice/fsbc'' (\src{SBC/sbccpl.F90:1319-1321}).
+User-defined forcing (\nml{ln_usr}) is the exception: its routine is called at every step (\src{SBC/sbcmod.F90:440}) and may set the
+stress each time, as the default routine does (\src{USR/usrdef_sbc.F90:173-174}), so there the correction is applied at every
+step. A user routine that keeps the stress of an earlier step must not be combined with \nml{ln_tauoc} or \nml{ln_taw}. The boxes
+labelled ``after W01'' are a follow-up commit (\nml{W01 follow-up 2}), which added this case.
 \input{generated/W01}
+\input{generated/W01fu}
