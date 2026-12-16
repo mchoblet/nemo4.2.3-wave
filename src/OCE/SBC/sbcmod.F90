@@ -517,9 +517,11 @@ CONTAINS
                ztwoy = twoy(ji,jj)   ;   ztawy = tawy(ji,jj)                                                  ! M.C. E07
             ENDIF                                                                                             ! M.C. E07
             IF( nn_taw == 0 ) THEN                                                                            ! M.C. E07
-               taum(ji,jj) = MAX( 0._wp, taum(ji,jj) + SQRT( ( ztx - ztawx + ztwox )**2                     &   ! M.C. E07
-                  &                                        + ( zty - ztawy + ztwoy )**2 )                   &   ! M.C. E07
-                  &                                  - SQRT( ztx*ztx + zty*zty ) )                             ! M.C. E07
+               ! M.C. E07: change of the modulus in brackets and two - taw formed first, as for utau below: taum is then
+               ! M.C. E07: unchanged to the last bit when two = taw (it was (taum + a) - b, which rounds)
+               taum(ji,jj) = MAX( 0._wp, taum(ji,jj) + ( SQRT( ( ztx + ( ztwox - ztawx ) )**2               &   ! M.C. E07
+                  &                                          + ( zty + ( ztwoy - ztawy ) )**2 )             &   ! M.C. E07
+                  &                                    - SQRT( ztx*ztx + zty*zty ) ) )                         ! M.C. E07
             ELSE                                                                                              ! M.C. E07
                taum(ji,jj) = SQRT( ztwox*ztwox + ztwoy*ztwoy )                                                ! M.C. E07
             ENDIF                                                                                             ! M.C. E07

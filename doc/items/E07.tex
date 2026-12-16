@@ -46,8 +46,12 @@ On a rotated grid each vector read from file needs its own name in the namelist 
 \nml{'V1'} for $\boldsymbol\tau_{wo}$ and \nml{'U2'}, \nml{'V2'} for $\boldsymbol\tau_{aw}$: NEMO finds the partner of a
 component by this name (\src{SBC/fldread.F90:718-724}), so one name for both would mix the two vectors.
 The boxes labelled ``after E07'' are a follow-up commit (\nml{E07 follow-up}), which added the choice of the grid; before it, fields
-received on the U and V grids were averaged as well. The last box (\nml{E07 follow-up 2}) treats the coastline as in W02: T-point fields are averaged over
+received on the U and V grids were averaged as well. The third box (\nml{E07 follow-up 2}) treats the coastline as in W02: T-point fields are averaged over
 sea points only, where before the correction was left out and, with \nml{nn_taw}${}=1$, the stress was 0.
+In \nml{E07 follow-up 3} the change of the modulus is put in brackets and $\boldsymbol\tau_{wo}-\boldsymbol\tau_{aw}$ is formed first,
+as for the stress components: before, the modulus was computed as (bulk modulus $+$ new modulus) $-$ old modulus, which rounds,
+so with equal (or zero) wave stresses the run differed from one without \nml{ln_taw} in the last digits; now it is identical.
 \input{generated/E07}
 \input{generated/E07fu}
 \input{generated/E07fu2}
+\input{generated/E07fu3}
