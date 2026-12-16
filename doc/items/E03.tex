@@ -6,12 +6,13 @@
    v\,(\partial_z v+\partial_z v_s)]$ \citep[Eq.~15]{couvelard2020}}
   {\src{ZDF/zdfsh2.F90}, \src{SBC/sbcwave.F90}, \src{cfgs/SHARED/namelist_ref}}
   {\nml{ln_stshear} (Stokes drift shear in the shear production of turbulence) with \nml{ln_sdw} (3-D Stokes drift)
-   read from file; closures that use the shear production (TKE, GLS, Richardson)}
+   read from file; closures that use the shear production (TKE, GLS)}
 
 \paragraph{Problem.} The vertical shear of the Stokes drift adds to the production of turbulence: the turbulent momentum
 flux works against the shear of the mean flow plus the Stokes drift \citep[Eq.~15]{couvelard2020}. NEMO adds the Stokes
-term to the shear production (\src{ZDF/zdfsh2.F90:66-78}), which all closures except the constant and OSMOSIS schemes
-use (\src{ZDF/zdfphy.F90:221}). In the released NEMO 4.2.3, the term acts only with a coupled Stokes drift: with the Stokes
+term to the shear production (\src{ZDF/zdfsh2.F90:66-78}), which the TKE and GLS schemes use (\src{ZDF/zdfphy.F90:308-309}). The
+Richardson number scheme computes its own shear, without the Stokes drift (\src{ZDF/zdfric.F90:159-163}), so \nml{ln_stshear} has no
+effect with it. In the released NEMO 4.2.3, the term acts only with a coupled Stokes drift: with the Stokes
 drift read from file, \nml{ln_stshear} does nothing, without a message. With \nml{ln_sdw} off, a coupled run with
 \nml{ln_stshear} adds a zero Stokes drift, as the coupled Stokes drift is stored only with \nml{ln_sdw} on
 (\src{SBC/sbccpl.F90:1355}).
