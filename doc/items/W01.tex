@@ -12,6 +12,9 @@ stress (\nml{utau}, \nml{vtau} on the velocity points, modulus \nml{taum}) only 
 correction is applied at every step. Between two updates it therefore acts on an already corrected stress: $\tau\,r^n$ with
 \nml{ln_tauoc} ($r=\tilde\tau$), $\tau-n(\tau_{aw}-\tau_{wo})$ with \nml{ln_taw}, after $n$ steps. For $r=0.9$ and
 \nml{nn_fsbc}${}=3$ the ocean gets on average $0.81\,\tau_a$ instead of $0.9\,\tau_a$.
+With the SI3 sea-ice model only the modulus \nml{taum} compounds (it sets, e.g., the surface TKE,
+\src{ZDF/zdftke.F90:247}): SI3 saves the stress vector at each update and rebuilds it from the saved value at every time
+step (\src{../ICE/iceupdate.F90:366-367,390-391}).
 
 Between updates the stress is held, not set to zero:
 \begin{itemize}[leftmargin=1.5em]
