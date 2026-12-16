@@ -968,8 +968,12 @@ CONTAINS
 
       ssnd(jps_ocxw:jps_ocyw)%nsgn = -1.   ! vectors: change of the sign at the north fold
 
+      ! M.C. W22: the currents are always averaged to T points before they are sent (sbc_cpl_snd): keep their grid type 'T'
+      ! M.C. W22: (it was set to 'U' and 'V', wrong for the north fold and the rotation) and say so if 'U,V' is asked for
       IF( sn_snd_crtw%clvgrd == 'U,V' ) THEN
-         ssnd(jps_ocxw)%clgrid = 'U' ; ssnd(jps_ocyw)%clgrid = 'V'
+         IF( TRIM( sn_snd_crtw%cldes ) /= 'none' )   &                                                            ! M.C. W22
+            &   CALL ctl_warn( 'sbc_cpl_init: the surface currents are sent to the wave model at T points, not U,V:',   &   ! M.C. W22
+            &                  'use the T grid in the namcouple and T in sn_snd_crtw' )                             ! M.C. W22
       ELSE IF( sn_snd_crtw%clvgrd /= 'T' ) THEN
          CALL ctl_stop( 'sn_snd_crtw%clvgrd must be equal to T' )
       ENDIF

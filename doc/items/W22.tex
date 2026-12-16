@@ -1,0 +1,14 @@
+\patchitem{W22}{the surface currents sent to the wave model are labelled with the wrong grid}
+  {Bug fix (code logic)}
+  {The currents are averaged to T points before they are sent (\src{SBC/sbccpl.F90:2658,2667-2685}); the code stops for any grid
+   other than \nml{'T'} or \nml{'U,V'} with the message ``must be equal to T'' (\src{:962-966})}
+  {\src{SBC/sbccpl.F90}, \src{cfgs/SHARED/namelist_ref}}
+  {Coupled wave model that receives the surface currents (\nml{sn_snd_crtw}) with the grid \nml{'U,V'}, the default}
+
+\paragraph{Problem.} The currents sent to the wave model are always at T points, but with the default grid \nml{'U,V'} the code
+treats them as U and V point values at the north fold and in the rotation to east and north (\src{SBC/sbccpl.F90:2687,2692-2693}). A user who sets
+up the coupler for the U and V grids, as the namelist suggests, shifts the currents by half a cell.
+
+\paragraph{Fix.} Always treat them as T-point values, warn if \nml{'U,V'} is given, and make \nml{'T'} the default. The values sent
+are unchanged, except at the north fold and for rotated components.
+\input{generated/W22}

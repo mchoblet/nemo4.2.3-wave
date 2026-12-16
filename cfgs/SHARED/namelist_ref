@@ -356,7 +356,7 @@
    sn_snd_thick  =   'none'                 ,    'no'    ,     ''      ,         ''           ,   ''
    sn_snd_crt    =   'none'                 ,    'no'    , 'spherical' , 'eastward-northward' ,  'T'
    sn_snd_co2    =   'coupled'              ,    'no'    ,     ''      ,         ''           ,   ''
-   sn_snd_crtw   =   'none'                 ,    'no'    ,     ''      ,         ''           , 'U,V'
+   sn_snd_crtw   =   'none'                 ,    'no'    ,     ''      ,         ''           ,   'T'
    sn_snd_ifrac  =   'none'                 ,    'no'    ,     ''      ,         ''           ,   ''
    sn_snd_wlev   =   'coupled'              ,    'no'    ,     ''      ,         ''           ,   ''
    sn_snd_cond   =   'weighted ice'         ,    'no'    ,     ''      ,         ''           ,   ''
