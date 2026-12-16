@@ -103,6 +103,12 @@ The default profile (without \nml{ln_breivikFV_2016}) uses this estimate even wh
 Other stored velocities do not. The divergence from which the offline mode computes the sea surface height
 (\src{../OFF/dtadyn.F90:157-164}) must come from the same effective transports; the output \nml{hdiv} is that of the mean flow alone
 (\src{DIA/diawri.F90:402}).
+\item \textbf{Options that ignore the Stokes drift.} The adaptive-implicit vertical advection (\nml{ln_zad_Aimp}) computes its Courant number
+from the mean flow alone (\src{DYN/sshwzv.F90:380-391}), and the volume control at open boundaries (\nml{ln_vol}) leaves out the
+Stokes transport through them (\src{BDY/bdyvol.F90:93-113}).
+\item \textbf{Output of the stress modulus with coupled waves and bulk formulae.} \nml{taum_oce} is sent to the output twice per forcing step, first
+as 0 when the coupler brings no stress (\src{SBC/sbccpl.F90:1265-1281,1334}), then from the bulk formulae (\src{SBC/sbcblk.F90:866}), so its time
+mean may be wrong. The model itself is not affected.
 \item \textbf{Masks.} Wave fields received from a coupled model are not multiplied by the land/sea mask
 (\src{SBC/sbccpl.F90:1360-1375}), those read from file are (\src{SBC/sbcwave.F90:309-312}). At open boundaries only the
 vertical Stokes velocity (not an input: computed from the divergence of the horizontal Stokes drift,
