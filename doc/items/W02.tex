@@ -18,8 +18,16 @@ read (\src{SBC/sbcwave.F90:283}), so a sea U point whose western neighbour is la
 western and southern coast thus receives half the wind stress in that direction.
 
 \paragraph{Fix.} Average the two T points on either side of the U (V) point, $i$ and $i+1$ ($j$ and $j+1$). Both are sea
-wherever the U (V) point is sea (\src{DOM/dommsk.F90:152-153}), so no extra masking is needed.
+wherever the U (V) point is sea (\src{DOM/dommsk.F90:152-153}). On the coastline itself, at a U (V) point between a sea
+cell and a land cell, the ratio of the sea cell is used alone; a plain average with the land value 0 would halve the
+stress there. The current is zero at these points, but the bulk formulae keep the full stress on purpose
+(\src{SBC/sbcblk.F90:850-856}), and it counts again where the stress is averaged back to the T points of the first sea
+cell: for the wind direction in the Langmuir scheme (\src{ZDF/zdftke.F90:303-306}) and for the friction velocity in the
+OSMOSIS scheme (\src{ZDF/zdfosm.F90:489-491}). The sea-ice model averages the ice cover onto U and V points in the same
+way (\src{../ICE/iceupdate.F90:382-385}). The second box is a follow-up commit (\nml{W02 follow-up}), which added the
+coastline points.
 The same fix was reported upstream (\href{https://forge.nemo-ocean.eu/nemo/nemo/-/issues/58}{NEMO forge issue \#58}), and the
 $i-1$ average was raised again on the NEMO forum (\href{https://nemo-ocean.discourse.group/t/788}{NEMO forum topic 788}); NEMO~5 avoids the average by applying the ratio at T points, but the
 NEMO~4.2 branch still averages with $i-1$ ($j-1$) (15 December 2026).
 \input{generated/W02}
+\input{generated/W02fu}

@@ -474,10 +474,14 @@ CONTAINS
             ibad_prev = ibad                                                                                      ! M.C. W03
          ENDIF                                                                                                    ! M.C. W03
          ! M.C. W02: U(i) lies between T(i) and T(i+1) (V(j) between T(j) and T(j+1)); tauoc_wave is masked, so the
-         ! M.C. W02: former T(i-1) / T(j-1) neighbour halved the stress at ocean points with land to the west / south
+         ! M.C. W02: former T(i-1) / T(j-1) neighbour halved the stress at ocean points with land to the west / south.
+         ! M.C. W02: Average over sea T points only: on the coastline (one T point is land) sbcblk keeps the full stress,
+         ! M.C. W02: which is averaged back to T points (zdftke: Langmuir cells; zdfosm: friction velocity)
          DO_2D( 0, 0, 0, 0)
-            utau(ji,jj) = utau(ji,jj) * ( tauoc_wave(ji,jj) + tauoc_wave(ji+1,jj) ) * 0.5_wp   ! M.C. W02
-            vtau(ji,jj) = vtau(ji,jj) * ( tauoc_wave(ji,jj) + tauoc_wave(ji,jj+1) ) * 0.5_wp   ! M.C. W02
+            utau(ji,jj) = utau(ji,jj) * ( tauoc_wave(ji,jj)*tmask(ji,jj,1) + tauoc_wave(ji+1,jj)*tmask(ji+1,jj,1) )   &   ! M.C. W02
+               &                      / MAX( 1._wp, tmask(ji,jj,1) + tmask(ji+1,jj,1) )                                   ! M.C. W02
+            vtau(ji,jj) = vtau(ji,jj) * ( tauoc_wave(ji,jj)*tmask(ji,jj,1) + tauoc_wave(ji,jj+1)*tmask(ji,jj+1,1) )   &   ! M.C. W02
+               &                      / MAX( 1._wp, tmask(ji,jj,1) + tmask(ji,jj+1,1) )                                   ! M.C. W02
          END_2D
          !
          CALL lbc_lnk( 'sbcwave', utau, 'U', -1._wp )
