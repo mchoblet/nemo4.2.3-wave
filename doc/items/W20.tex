@@ -1,0 +1,27 @@
+\patchitem{W20}{the wave-TKE flux condition divides zero by zero on land}
+  {Bug fix (code logic)}
+  {The vertical viscosity is masked: it is 0 on land from the start (\src{ZDF/zdfphy.F90:174}) and after every time step
+   (\src{ZDF/zdftke.F90:692}). The surface flux condition divides by it (\src{ZDF/zdftke.F90:426})}
+  {\src{ZDF/zdftke.F90}}
+  {\nml{ln_phioc} (TKE flux from breaking waves, $\Phi_{oc}$) with \nml{nn_bc_surf}${}=1$ ($\Phi_{oc}$ applied as a
+   \emph{flux} into the top layer), the default. In the released NEMO 4.2.3 only with a coupled $\Phi_{oc}$; since E01 also
+   with $\Phi_{oc}$ from file}
+
+\paragraph{Problem.} With the flux condition, the surface TKE $e_1$ is computed from the value below it, $e_2$, and from
+$\Phi_{oc}$ divided by the viscosity of the two upper levels, at land points as well (\src{ZDF/zdftke.F90:426}). On land both
+are 0, so $e_1$ is $0/0$, i.e.\ NaN. (W05 removed a similar division for the other choice, \nml{nn_bc_surf}${}=0$.) How far the NaN
+spreads depends on \nml{nn_etau}, the penetration of surface TKE below the mixed layer:
+\begin{itemize}[leftmargin=1.5em]
+\item \nml{nn_etau}${}=0$ (off): it stays in the land points of the surface TKE, also in the restart file, and for some
+compiler options in the land viscosity. Sea points are not affected.
+\item \nml{nn_etau}${}=1$ (the default): $e_1$ is added to all levels below, multiplied by the land/sea mask, which
+does not remove a NaN (\src{:483-486}). Depending on the compiler options, the land viscosity then becomes NaN, and at the next
+time step the shear production of the neighbouring sea point, which averages the viscosity of both points
+(\src{ZDF/zdfsh2.F90:67-87}), as well. In a test of the two routines on one row of cells with gfortran, the sea
+points next to land were NaN after two steps with \nml{-O0} and \nml{-O3}, but not with \nml{-O2}.
+\end{itemize}
+A build that traps floating-point exceptions stops at the first step in both cases.
+
+\paragraph{Fix.} Multiply the $\Phi_{oc}$ term by the land/sea mask and keep the divisor above the smallest number NEMO uses for
+this purpose (\nml{rsmall}, \src{DOM/phycst.F90:27}). Values at sea points are unchanged.
+\input{generated/W20}

@@ -4,7 +4,7 @@
 [![Documentation (PDF)](https://img.shields.io/badge/documentation-PDF-2a78d6)](doc/nemo423_wave_patches.pdf)
 [![Licence: CeCILL](https://img.shields.io/badge/licence-CeCILL%20v2-555)](LICENSE)
 
-This repository holds the NEMO 4.2.3 ocean model with 19 bug fixes (W01–W19) to the code that handles surface waves,
+This repository holds the NEMO 4.2.3 ocean model with 20 bug fixes (W01–W20) to the code that handles surface waves,
 and 8 extensions (E01–E08) that let wave options, which so far needed a coupled wave model, read their input from files.
 
 > ### 📄 [Read the documentation (PDF, 43 pages)](doc/nemo423_wave_patches.pdf)
@@ -77,6 +77,7 @@ Each item is one commit whose message starts with its ID; find it with `git log 
 | W17 | The Bernoulli head acts with the correct sign (−∇J) | DYN/dynspg |
 | W18 | Warning that the GLS turbulence scheme ignores the wave-breaking energy flux | ZDF/zdfgls |
 | W19 | Wave test case: stop for options it cannot feed, warn for those it switches off | SBC/sbcwave, ZDF/zdfswm |
+| W20 | The wave-breaking TKE flux condition no longer gives NaN on land, which could spread to coastal sea points | ZDF/zdftke |
 
 **Part II: forced-mode extensions** (new namelist entries are in `cfgs/SHARED/namelist_ref`)
 

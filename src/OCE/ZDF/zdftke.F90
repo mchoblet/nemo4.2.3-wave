@@ -427,7 +427,9 @@ CONTAINS
             DO_2D_OVR( nn_hls-1, nn_hls-1, nn_hls-1, nn_hls-1 )
                IF ( phioc(ji,jj) < 0 )  phioc(ji,jj) = 0._wp
                en(ji,jj,2)    = en(ji,jj,2) + ( rn_Dt * phioc(ji,jj) / rho0 ) /e3w(ji,jj,2,Kmm)
-               en(ji,jj,1)    = en(ji,jj,2) + (2 * e3t(ji,jj,1,Kmm) * phioc(ji,jj)/rho0) / ( p_avm(ji,jj,1) + p_avm(ji,jj,2) )
+               ! M.C. W20: on land the viscosity is 0 and gave 0/0 = NaN in en(1); sea values are unchanged
+               en(ji,jj,1)    = en(ji,jj,2) + (2 * e3t(ji,jj,1,Kmm) * phioc(ji,jj)/rho0) * tmask(ji,jj,1)   &   ! M.C. W20
+                  &                         / MAX( p_avm(ji,jj,1) + p_avm(ji,jj,2), rsmall )                    ! M.C. W20
                zdiag(ji,jj,2) = zdiag(ji,jj,2) + zd_lw(ji,jj,2)
                zdiag(ji,jj,1) = 1._wp
                zd_lw(ji,jj,2) = 0._wp
