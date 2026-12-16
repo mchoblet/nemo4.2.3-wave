@@ -1,5 +1,5 @@
 \patchitem{W18}{GLS ignores the wave-breaking energy flux without a message}
-  {\CONF\ (code logic); warning only}
+  {Bug fix (code logic); warning only}
   {Code: $\Phi_{oc}$ is used only in the TKE scheme (\src{ZDF/zdftke.F90:412-434}); the GLS surface condition takes its
    breaking-wave TKE flux from the friction velocity and the Craig--Banner constant \nml{rn_crban}
    (\src{ZDF/zdfgls.F90:346,395,1167-1168})}

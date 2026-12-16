@@ -1,11 +1,11 @@
 \patchitem{W02}{the stress ratio is averaged with the wrong neighbour, halving the coastal stress}
-  {\CONF{} (code logic)}
+  {Bug fix (code logic)}
   {Arakawa C grid: the zonal velocity point U($i$) lies between the tracer points T($i$) and T($i+1$)
    (NEMO 4.2.0 manual, \citealp[Fig.~3.1]{madec2022}). NEMO builds its land/sea masks this way: a U point is sea only if
    T($i$) and T($i+1$) are sea, a V point only if T($j$) and T($j+1$) are (\src{DOM/dommsk.F90:152-153}); it places U($i$)
    half a cell east of T($i$) (\src{USR/usrdef_hgr.F90:125,130}); and the bulk formulae average the stress from T($i$) and
    T($i+1$) (\src{SBC/sbcblk.F90:853})}
-  {\src{SBC/sbcmod.F90} (also in MY\_SRC \src{METEO/sbcmod.F90})}
+  {\src{SBC/sbcmod.F90}}
   {\nml{ln_tauoc} (wind stress scaled by the wave-model ratio $\tilde\tau=\tau_{oc}/\tau_a$), with $\tilde\tau$ from a file
    or from the coupler: every sea U point with land to the west and every sea V point with land to the south.}
 
@@ -19,6 +19,7 @@ western and southern coast thus receives half the wind stress in that direction.
 
 \paragraph{Fix.} Average the two T points on either side of the U (V) point, $i$ and $i+1$ ($j$ and $j+1$). Both are sea
 wherever the U (V) point is sea (\src{DOM/dommsk.F90:152-153}), so no extra masking is needed.
-The same fix was reported upstream (\href{https://forge.nemo-ocean.eu/nemo/nemo/-/issues/58}{NEMO forge issue \#58}); NEMO~5 avoids the average by applying the ratio at T points, but the
+The same fix was reported upstream (\href{https://forge.nemo-ocean.eu/nemo/nemo/-/issues/58}{NEMO forge issue \#58}), and the
+$i-1$ average was raised again on the NEMO forum (\href{https://nemo-ocean.discourse.group/t/788}{NEMO forum topic 788}); NEMO~5 avoids the average by applying the ratio at T points, but the
 NEMO~4.2 branch still averages with $i-1$ ($j-1$) (15 December 2026).
 \input{generated/W02}

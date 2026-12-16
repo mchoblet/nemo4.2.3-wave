@@ -30,8 +30,6 @@
 % --- macros ----------------------------------------------------------------
 \newcommand{\nml}[1]{\texttt{\detokenize{#1}}}                       % namelist / code names
 \newcommand{\src}[1]{\texttt{\detokenize{#1}}}                       % file path (NEMO 4.2.3)
-\newcommand{\CONF}{\textcolor{badc}{\textbf{CONFIRMED}}}
-\newcommand{\PLAU}{\textcolor{warnc}{\textbf{PLAUSIBLE}}}
 
 % side-by-side code box, filled by tools/diff2tex.py
 \newlength{\cw}   % code column width, set from the box's inner width
@@ -41,9 +39,9 @@
   before upper={\setlength{\cw}{\dimexpr(\linewidth-8pt)/2\relax}}}
 \newcommand{\lno}[1]{\makebox[1.9em][r]{\color{lno}#1}\hspace{4pt}}   % line number inside a code cell
 
-% header of one item: ID, title, status, basis, files, when it acts (commit: git log --grep '^ID:')
+% header of one item: ID, title, type, basis, files, when it acts (commit: git log --grep '^ID:')
 \newcommand{\patchitem}[6]{%
   \subsection{#1: #2}\label{item:#1}
   \begin{tabularx}{\linewidth}{@{}>{\bfseries\small}l>{\small}X@{}}
-  Status & #3 \\ Basis & #4 \\ Files & #5 \\ Acts when & #6 \\
+  Type & #3 \\ Basis & #4 \\ Files & #5 \\ Acts when & #6 \\
   \end{tabularx}\par\smallskip}

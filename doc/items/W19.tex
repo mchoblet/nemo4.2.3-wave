@@ -1,5 +1,5 @@
 \patchitem{W19}{wave test case: options that need other wave fields crash or are switched off silently}
-  {\CONF\ (code logic); start-up checks only}
+  {Bug fix (code logic); start-up checks only}
   {Code: the test case sets only the Stokes drift, $H_s$ and $T_m$, switches off \nml{ln_cdgw} and \nml{ln_tauoc}, and
    skips the branch that allocates the other wave arrays and input structures (\src{SBC/sbcwave.F90:411-420}; Charnock,
    stress vectors and energy flux allocated at \src{:437,444,462}); these are then used by the bulk formulae

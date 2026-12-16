@@ -1,5 +1,5 @@
 \patchitem{W10}{the Stokes--Coriolis force is dropped when momentum trends are diagnosed}
-  {\CONF\ (code logic: the two branches of the same routine compute different equations)}
+  {Bug fix (code logic: the two branches of the same routine compute different equations)}
   {Code: without trend diagnostics the Stokes--Coriolis force is added after the vorticity trend
    (\src{DYN/dynvor.F90:164-201}); the diagnostics branch (\src{DYN/dynvor.F90:125-157}) has no such call. The trend
    diagnostics are switched on by any of five namelist switches (\src{TRD/trdini.F90:78-80}). The force is part of the

@@ -1,8 +1,8 @@
 \patchitem{W01}{the wave stress modification is applied at every time step}
-  {\CONF{} (code logic)}
+  {Bug fix (code logic)}
   {NEMO time stepping of the surface fluxes; the wave correction is meant to act once on the wind stress,
    $\tau_{oc}=\tilde\tau\,\tau_a$ \citep[Eq.~34]{breivik2015}}
-  {\src{SBC/sbcmod.F90} (also in MY\_SRC \src{METEO/sbcmod.F90})}
+  {\src{SBC/sbcmod.F90}}
   {\nml{ln_tauoc} (wind stress scaled by the wave-model ratio $\tilde\tau=\tau_{oc}/\tau_a$) or \nml{ln_taw} (wind stress
    minus the momentum flux into the waves $\tau_{aw}$, plus the flux from the waves to the ocean $\tau_{wo}$), together with
    \nml{nn_fsbc}${}>1$ (surface forcing recomputed only every \nml{nn_fsbc} time steps).}

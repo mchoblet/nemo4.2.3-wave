@@ -1,5 +1,5 @@
 \patchitem{W16}{coupled Stokes drift: the wave fields from file are never read}
-  {\CONF\ (code logic: condition of the read)}
+  {Bug fix (code logic: condition of the read)}
   {Code: the wave fields from file are read only if the Stokes drift is not coupled (\src{SBC/sbcwave.F90:304}), although
    the input array is set up for any field not coupled (\src{SBC/sbcwave.F90:481-498}); the Stokes drift profile is then
    computed in this routine only if all four fields come from file (\src{SBC/sbcwave.F90:323}). The routine that receives

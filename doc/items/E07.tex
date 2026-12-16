@@ -1,12 +1,12 @@
 \patchitem{E07}{wave stress vectors (\texttt{ln\_taw}): read from file, on the right points, add or replace}
-  {\CONF\ (code logic); new namelist entries \nml{nn_taw}, \nml{sn_twox}, \nml{sn_twoy}, \nml{sn_tawx}, \nml{sn_tawy}}
+  {Extension (code logic); new namelist entries \nml{nn_taw}, \nml{sn_twox}, \nml{sn_twoy}, \nml{sn_tawx}, \nml{sn_tawy}}
   {Code: the run stops with \nml{ln_taw} unless the fields are coupled (\src{SBC/sbcwave.F90:440-443}); the coupled fields
    are declared on T points (\src{SBC/sbccpl.F90:394}) and copied unchanged (\src{:1406-1413}), but added to the U and
    V point stresses without averaging (\src{SBC/sbcmod.F90:465-466}); U(i) lies between T(i) and T(i+1)
    (\src{DOM/dommsk.F90:152-153}). The ocean-side stress is
    $\boldsymbol\tau_{oc}=\boldsymbol\tau_a-\boldsymbol\tau_{aw}+\boldsymbol\tau_{wo}$
    \citep[Eq.~23]{couvelard2020}}
-  {\src{SBC/sbcwave.F90}, \src{SBC/sbcmod.F90} (also in MY\_SRC), \src{cfgs/SHARED/namelist_ref}}
+  {\src{SBC/sbcwave.F90}, \src{SBC/sbcmod.F90}, \src{cfgs/SHARED/namelist_ref}}
   {\nml{ln_taw} (wind stress modified by the wave stress vectors $\boldsymbol\tau_{aw}$, wind to waves, and
    $\boldsymbol\tau_{wo}$, waves to ocean)}
 
@@ -22,7 +22,9 @@ d\omega\,d\theta$ from its wind input and dissipation source terms \citep[Eq.~9,
 $\boldsymbol\tau_{oc}$ as a vector, with the friction velocity $u_*$ and the wind direction $\hat{\mathbf e}_u$ that give
 its own air-side stress $\boldsymbol\tau_a^W=\rho_a u_*^2\,\hat{\mathbf e}_u$, but not $\boldsymbol\tau_{aw}$ and
 $\boldsymbol\tau_{wo}$ separately. So \nml{ln_taw} cannot be fed from WAM as designed, and NEMO--WAM coupled setups
-have instead replaced NEMO's stress by WAM's $\boldsymbol\tau_{oc}$ in the source code.
+have instead replaced NEMO's stress by WAM's $\boldsymbol\tau_{oc}$ in the source code. Which fields \nml{ln_taw} expects,
+and whether sending both pairs doubles the stress, was asked on the NEMO forum and is not settled there
+(\href{https://nemo-ocean.discourse.group/t/788}{NEMO forum topic 788}); \nml{nn_taw} below makes the two uses explicit.
 
 \paragraph{Fix.} New namelist entries read the four fields from file (N\,m$^{-2}$, eastward and northward, at T points,
 masked on land). Only the difference counts, so WAM's pair $(\boldsymbol\tau_a^W,\boldsymbol\tau_{oc})$ may be

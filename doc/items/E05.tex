@@ -1,10 +1,10 @@
 \patchitem{E05}{wave Charnock parameter read from file}
-  {\CONF\ (code logic); new namelist entry \nml{sn_charn}; start-up check}
+  {Extension (code logic); new namelist entry \nml{sn_charn}; start-up check}
   {Code: the run stops with \nml{ln_charn} unless the Charnock parameter is coupled (\src{SBC/sbcwave.F90:433-436}); the
    coupled field is copied unchanged (\src{SBC/sbccpl.F90:1406}) and used only by the ECMWF algorithm, in the roughness
    length $z_0=\alpha_M\nu/u_*+\alpha_{ch}u_*^2/g$ (\src{SBC/sbcblk_algo_ecmwf.F90:234-235,305-306};
    \citealp[Chap.~3, Eq.~3.26]{ecmwf2007})}
-  {\src{SBC/sbcwave.F90}, \src{SBC/sbcblk.F90}, \src{SBC/sbcmod.F90} (the last two also in MY\_SRC),
+  {\src{SBC/sbcwave.F90}, \src{SBC/sbcblk.F90}, \src{SBC/sbcmod.F90},
    \src{cfgs/SHARED/namelist_ref}}
   {\nml{ln_charn} (Charnock parameter $\alpha_{ch}$ from the wave model) without a coupled wave model}
 

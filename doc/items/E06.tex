@@ -1,12 +1,12 @@
 \patchitem{E06}{COARE 3.6 bulk: use the wave Charnock parameter}
-  {\CONF\ (code logic); effect on the fluxes \PLAU}
+  {Extension (code logic); the size of the effect on the fluxes needs a model run}
   {Code: COARE~3.6 takes the Charnock parameter from the 10\,m neutral wind,
    $\alpha_{ch}=\min(0.0017\,U_{10N}-0.005,\ 0.028)$ (\src{SBC/sbcblk_algo_coare3p6.F90:386}; \citealp[Eq.~13, p.~1598]{edson2013}, who print $m=0.017$\,s\,m$^{-1}$
    for the slope 0.0017: only the code value gives their $\alpha_{ch}$ of 0.011--0.018 and the levelling off at 0.028
    above 18\,m\,s$^{-1}$), in the first guess and in each iteration of the roughness length
    $z_0=\alpha_{ch}u_*^2/g+0.11\,\nu/u_*$ (\src{:226,292}); its heat and moisture roughness depends on $z_0$ through the
    roughness Reynolds number (\src{:295-296})}
-  {\src{SBC/sbcblk_algo_coare3p6.F90}, \src{SBC/sbcblk.F90} (also in MY\_SRC), \src{cfgs/SHARED/namelist_ref}}
+  {\src{SBC/sbcblk_algo_coare3p6.F90}, \src{SBC/sbcblk.F90}, \src{cfgs/SHARED/namelist_ref}}
   {COARE~3.6 bulk formulae (\nml{ln_COARE_3p6}) with \nml{ln_charn} (Charnock parameter from the wave model, coupled or
    from file, E05)}
 

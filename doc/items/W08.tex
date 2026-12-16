@@ -1,5 +1,5 @@
 \patchitem{W08}{a start-up branch that never runs and a division by zero into unused arrays}
-  {\CONF{} (code logic); clean-up, no result changes}
+  {Bug fix (code logic); clean-up, no result changes}
   {Time steps start at the first step of the run, 1 by default, later after a restart (\src{OCE/nemogcm.F90:142},
    \src{cfgs/SHARED/namelist_ref:38}); the two wave stresses start at 0 (\src{SBC/sbcwave.F90:450-453}); the two ratio
    arrays appear nowhere else in NEMO}

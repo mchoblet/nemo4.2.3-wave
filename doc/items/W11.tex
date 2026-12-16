@@ -1,5 +1,5 @@
 \patchitem{W11}{the explicit free surface ignores the Stokes transport}
-  {\CONF\ (code logic: the two free-surface schemes solve different sea surface height equations)}
+  {Bug fix (code logic: the two free-surface schemes solve different sea surface height equations)}
   {Physics: the sea surface height equation contains the divergence of the depth-integrated Stokes transport, added to the
    term $D$ of Eq.~1.6 (NEMO 4.2.0 manual, \citealp[Sect.~6.12.3]{madec2022}). Code: that divergence is defined in
    \src{SBC/sbcwave.F90:220-225,243-246} with the same sign as the divergence of the mean-flow transport, and the

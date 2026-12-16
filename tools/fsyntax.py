@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """Type-check NEMO 4.2.3 sources with gfortran -fsyntax-only, in module-dependency order.
 
-Not a build: nothing is linked or run. Every file of src/OCE (+ ext/IOIPSL) is preprocessed with the
-cpp keys of the reference configuration and checked against the .mod files of the modules it USEs,
-so a wrong name, type, rank or argument in a changed file is reported as a compiler error.
+Not a build: nothing is linked or run. Every file of src/OCE (+ ext/IOIPSL) is preprocessed with the given
+cpp keys and checked against the .mod files of the modules it USEs, so a wrong name, type, rank or argument
+in a changed file is reported as a compiler error.
 NetCDF and MPI come from tools/stubs/ (permissive stand-ins: netcdf_stub.F90, mpi_stub.F90, mpif.h),
-XIOS and OASIS are off (no key_xios, no key_oasis3). Used by tools/check.sh; see README.md "Checking a change".
+XIOS and OASIS are off (no key_xios, no key_oasis3). Used by tools/check.sh; see README.md.
 
 Modes
-  default : repository src/ as it is in the working tree (the upstream form of the patches)
-  --bs    : as makenemo with a configuration's MY_SRC: every file of --mysrc-full (a full MY_SRC copy, see README)
-            replaces the src/ file of the same name, and the repository's mysrc/ files replace those.
+  default       : the repository's src/ as it is in the working tree
+  --overlay DIR : as makenemo with a configuration's MY_SRC: every .F90 file under DIR replaces the src/ file of
+                  the same name (or adds a module). Repeatable; later overlays win.
 """
 import argparse, os, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -45,26 +45,24 @@ def collect(args):
                 if f.endswith(('.F90', '.f90')):
                     add(os.path.join(d, f))
     overlay = []
-    if args.bs:      # as makenemo: every MY_SRC file replaces the src file of the same name; mysrc/ (repo) last
-        if not os.path.isdir(args.mysrc_full):
-            sys.exit(f'--bs needs a full MY_SRC copy in {args.mysrc_full} (see README.md, "Checking a change")')
-        for top in [args.mysrc_full, os.path.join(ROOT, 'mysrc')]:
-            for d, _, fs in os.walk(top):
-                for f in fs:
-                    if f.endswith('.F90'):
-                        add(os.path.join(d, f))
-                        if top != args.mysrc_full:
-                            overlay.append(os.path.join(d, f))
+    for top in args.overlay:  # as makenemo: a MY_SRC file replaces the src file of the same name
+        if not os.path.isdir(top):
+            sys.exit(f'--overlay: no such directory: {top}')
+        n = 0
+        for d, _, fs in os.walk(top):
+            for f in fs:
+                if f.endswith(('.F90', '.f90')):
+                    add(os.path.join(d, f)); n += 1
+        overlay.append((top, n))
     return files, overlay
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('targets', nargs='*', help='files to report on (default: all)')
-    ap.add_argument('--bs', action='store_true', help='overlay mysrc/ files')
-    ap.add_argument('--mysrc-full', default=os.path.expanduser('~/.cache/nemo4.2.3_wave/MY_SRC'),
-                    help='full MY_SRC copy providing extra modules in --bs mode')
-    ap.add_argument('--keys', default='key_qco', help='cpp keys (reference without key_xios)')
+    ap.add_argument('--overlay', action='append', default=[], metavar='DIR',
+                    help="a configuration's MY_SRC directory (repeatable, later ones win)")
+    ap.add_argument('--keys', default='key_qco', help='cpp keys, space-separated (default: key_qco)')
     ap.add_argument('-j', type=int, default=os.cpu_count() or 4)
     ap.add_argument('-v', action='store_true', help='print errors of every failing file')
     args = ap.parse_args()
@@ -111,9 +109,9 @@ def main():
     root = [k for k in failed if k not in cascade]
     targets = [os.path.basename(t).lower() for t in args.targets] or (sorted(files) if args.v else root)
     rel = lambda p: os.path.relpath(p, ROOT)
-    print(f'checked {len(results)} files, keys: {args.keys}, mode: {"bs (mysrc overlay)" if args.bs else "src"}')
-    for p in overlay:
-        print(f'  overlay: {rel(p)}')
+    print(f'checked {len(results)} files, keys: {args.keys}, mode: {"overlay" if overlay else "src"}')
+    for top, n in overlay:
+        print(f'  overlay: {top} ({n} files)')
     for k in targets:
         if k not in results:
             print(f'  ?? {k}: not found'); continue

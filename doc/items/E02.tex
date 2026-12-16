@@ -1,10 +1,10 @@
 \patchitem{E02}{Langmuir cells use the Stokes drift read from file}
-  {\CONF\ (code logic: condition of the branch); changes results of forced runs with \nml{ln_lc} and \nml{ln_sdw}}
+  {Extension (code logic: condition of the branch); changes results of forced runs with \nml{ln_lc} and \nml{ln_sdw}}
   {Code: the Langmuir velocity scale uses the surface Stokes drift only if it is coupled (\src{ZDF/zdftke.F90:292}), although
    the same array is filled from file with \nml{ln_sdw} (\src{SBC/sbcwave.F90:311-312}) and from the coupler, there
    also only with \nml{ln_sdw} (\src{SBC/sbccpl.F90:1355,1360}); otherwise it uses the wind estimate $u_s=0.016\,U_{10}$ (\src{ZDF/zdftke.F90:308-317}).
    Langmuir scheme as in \citet[Sect.~2.3.2, pp.~3072--3073]{couvelard2020}}
-  {\src{ZDF/zdftke.F90} (also in MY\_SRC \src{ZDF/zdftke.F90})}
+  {\src{ZDF/zdftke.F90}}
   {\nml{ln_lc} (Langmuir cells as a TKE source) together with \nml{ln_sdw} (Stokes drift read from file)}
 
 \paragraph{Problem.} The Langmuir scheme adds a TKE source in a surface layer whose depth and strength follow a velocity

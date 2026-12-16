@@ -1,5 +1,5 @@
 \patchitem{W13}{ECMWF bulk: a 1\,mm cap on the roughness length limits the wave Charnock parameter}
-  {\CONF\ (code and equation); the effect on the stress is \PLAU}
+  {Bug fix (code and equation); the size of the effect on the stress needs a model run}
   {\citet[Chap.~3, Eq.~3.26, p.~34]{ecmwf2007}: $z_{0M}=\alpha_M\,\nu/u_*+\alpha_{Ch}\,u_*^2/g$, with no upper limit;
    ``the Charnock coefficient \ldots\ is provided by the wave model in coupled mode''. Neutral drag at 10\,m:
    $C_{DN}=\bigl[\kappa/\ln(10\,\mathrm{m}/z_0)\bigr]^2$ (\src{SBC/sbcblk_algo_ecmwf.F90:392})}

@@ -17,14 +17,16 @@ their field from a file, as the other wave options already do.
 \url{https://forge.nemo-ocean.eu/nemo/nemo.git}). Every change is one commit in the repository
 \texttt{nemo4.2.3-wave}, and \texttt{tools/upstream\_patch.sh} writes it as a patch against that tag.
 Items are numbered in the order they were made: W01, W02, \dots{} for bug fixes and E01, E02, \dots{} for extensions.
-The file \texttt{STATUS.md} maps each item to the finding of the earlier review of the wave code, which used another numbering.
 Every modified Fortran line carries the comment \texttt{!~M.C.~W01} (or the ID of its item).
 
 \paragraph{How to read the code boxes.} Each box shows one place in one file: NEMO 4.2.3 on the left, the patched code
 on the right, with the line numbers of each file. Changed lines are shaded and changed characters are in bold.
-The boxes are generated from the repository diff, not typed by hand. Each item states whether it rests on code
-logic or on the literature. \CONF{} means the defect follows from the code alone, \PLAU{} means it depends on an
-external convention or needs a model run to confirm.
+The boxes are generated from the repository diff, not typed by hand.
+
+\paragraph{How to read an item.} A header gives the type of change, its basis (the code itself, or the code checked
+against the equations of a paper or manual), the files changed and when the change acts. The text then describes
+the problem and the fix. The fixes are checked against the code and the cited equations; they have not yet been
+tested in model runs, and statements about the size of an effect are marked as needing a run.
 
 \part{Bug fixes}\label{part:bugs}
 % items are added here in the order they are approved
@@ -60,7 +62,7 @@ external convention or needs a model run to confirm.
 
 \appendix
 \section{Items not applied}\label{app:deferred}
-Items reviewed and deferred or rejected, with the reason (see also \texttt{STATUS.md}).
+Items reviewed and deferred or rejected, with the reason.
 
 \paragraph{Vortex force (deferred, 2026-12-15).} Not used in the author's runs, and a correct version needs more than a
 local change. Three defects remain, all in \src{DYN/dynvor.F90}; W09 warns about them at initialisation.
@@ -106,13 +108,24 @@ it is ignored without a message (\src{ZDF/zdftke.F90:564}); its factor 1.6 is em
 \end{itemize}
 
 \section{NEMO 5.0.2: bugs not present in 4.2.3}\label{app:nemo5}
-To be fixed separately (\texttt{NEMO5\_BACKLOG.md}; IDs of the earlier review).
-With \nml{ln_breivikFV_2016} the Stokes drift profile has the wrong sign and magnitude (review W01, \src{SBC/sbcwave.F90:160-176}; reported upstream in October 2026, \href{https://forge.nemo-ocean.eu/nemo/nemo/-/issues/824}{NEMO forge issue \#824}).
-Coupled \nml{ln_zdfswm} uses \nml{wnum} without allocating it (W19). The RK3 Bernoulli $v$-term uses \nml{r1_e1u} instead of
-\nml{r1_e2v} (W05; fixed for NEMO 5.0.3, \href{https://forge.nemo-ocean.eu/nemo/nemo/-/issues/790}{NEMO forge issue \#790}). \nml{ln_vortex_force} without \nml{ln_sdw} reads the unallocated \nml{wsd} (W13).
+Found during the same review of the wave code, to be fixed separately (line numbers of NEMO 5.0.2).
+With \nml{ln_breivikFV_2016} the Stokes drift profile has the wrong sign and magnitude (\src{SBC/sbcwave.F90:160-176}; reported upstream in October 2026, \href{https://forge.nemo-ocean.eu/nemo/nemo/-/issues/824}{NEMO forge issue \#824}).
+Coupled \nml{ln_zdfswm} uses the wavenumber array \nml{wnum} without allocating it. The RK3 Bernoulli $v$-term uses \nml{r1_e1u} instead of
+\nml{r1_e2v} (fixed for NEMO 5.0.3, \href{https://forge.nemo-ocean.eu/nemo/nemo/-/issues/790}{NEMO forge issue \#790}). \nml{ln_vortex_force} without \nml{ln_sdw} reads the unallocated vertical Stokes velocity \nml{wsd}.
 
 \section{Using the patched code}\label{app:use}
-\emph{Filled at the first deployment: building with a configuration's MY\_SRC, new namelist entries.}
+The repository holds a complete NEMO 4.2.3 source tree with the changes applied, so there are three ways to use it.
+\begin{enumerate}[leftmargin=1.5em]
+\item \textbf{Build the tree as it is}, with \texttt{makenemo} as for any NEMO 4.2.3 configuration.
+\item \textbf{Add the changes to an existing configuration.} \texttt{makenemo} compiles a file from the configuration's
+  \texttt{MY\_SRC} folder in place of the file of the same name in \texttt{src/}. Copy the changed files,
+  listed by \texttt{git diff -{}-name-only v4.2.3-pristine -{}- src}, into \texttt{MY\_SRC}, and add the new namelist entries
+  (\texttt{git diff v4.2.3-pristine -{}- cfgs/SHARED/namelist\_ref}) to the configuration's \texttt{namelist\_ref}. If the
+  configuration already has its own version of a changed file, merge the change into it, e.g.\ with
+  \texttt{git merge-file} (base: the file at \texttt{v4.2.3-pristine}; theirs: the patched file).
+\item \textbf{Take single items as patches.} \texttt{tools/upstream\_patch.sh} writes one patch per commit against
+  NEMO 4.2.3 (\texttt{src/} and \texttt{cfgs/} only). An item's commit is found with \texttt{git log -{}-grep '\textasciicircum W02:'}.
+\end{enumerate}
 
 \section*{Acknowledgements}
 The review of the NEMO wave code, the drafting of the patches and of this document were assisted by

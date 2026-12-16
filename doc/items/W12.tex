@@ -1,5 +1,5 @@
 \patchitem{W12}{NCAR bulk with the wave drag coefficient: the height correction of the drag is missing}
-  {\CONF\ (code and equation)}
+  {Bug fix (code and equation)}
   {\citet[Eq.~10a, p.~10]{large2004}:
    $C_D(z_u,\zeta_u)=C_{DN}\,\bigl[1+\sqrt{C_{DN}}/\kappa\,\bigl(\ln(z_u/10\,\mathrm{m})-\psi_m(\zeta_u)\bigr)\bigr]^{-2}$.
    Code: the same routine applies this equation without waves (\src{SBC/sbcblk_algo_ncar.F90:199}), and with waves it keeps

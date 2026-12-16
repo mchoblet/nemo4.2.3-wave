@@ -1,5 +1,5 @@
 \patchitem{W14}{coupled Stokes transport: used before it is received}
-  {\CONF\ (code logic: order of statements)}
+  {Bug fix (code logic: order of statements)}
   {Code: with \nml{ln_breivikFV_2016} and a coupled Stokes transport, the 3-D Stokes drift is computed from the received
    transport (\src{SBC/sbcwave.F90:145-146,152}); in the routine that receives the coupled fields, that computation is
    called (\src{SBC/sbccpl.F90:1385}) before the transport is copied from the coupler (\src{SBC/sbccpl.F90:1428,1433}).

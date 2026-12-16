@@ -6,7 +6,7 @@
    (\src{SBC/sbcblk_algo_coare3p6.F90:227,293}); the wave period and wavenumber have lower bounds
    (\src{SBC/sbcwave.F90:150,184,188}); the wave-breaking TKE flux is kept $\ge0$ (\src{ZDF/zdftke.F90:417}); and the
    humidity input is checked for a plausible mean at the first step (\src{SBC/sbcblk.F90:516-530})}
-  {\src{SBC/sbcmod.F90} (also in MY\_SRC \src{METEO/sbcmod.F90})}
+  {\src{SBC/sbcmod.F90}}
   {\nml{ln_tauoc} (wind stress scaled by the wave-model ratio $\tilde\tau$), with $\tilde\tau$ from a file or from the
    coupler. Changes the result only where $\tilde\tau$ is invalid at a sea point; otherwise it costs one global integer
    sum per stress update.}

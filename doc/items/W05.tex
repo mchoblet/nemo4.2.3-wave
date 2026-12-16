@@ -1,9 +1,9 @@
 \patchitem{W05}{the prescribed wave-TKE surface value divides by zero on land}
-  {\CONF{} (code logic); low severity: ocean values are unchanged}
+  {Bug fix (code logic); low severity: ocean values are unchanged}
   {The default surface condition of the same routine sets the surface TKE to at least its minimum value
    \nml{rn_emin0} (namelist), on land as well, before taking its inverse (\src{ZDF/zdftke.F90:247-248}); wave value of the
    surface TKE $e_1=\tfrac12(15.8\,\Phi_{oc}/\rho_0)^{2/3}$ \citep[Eq.~21]{breivik2015}}
-  {\src{ZDF/zdftke.F90} (also in MY\_SRC \src{ZDF/zdftke.F90})}
+  {\src{ZDF/zdftke.F90}}
   {\nml{ln_phioc} (TKE flux from breaking waves, $\Phi_{oc}$) with \nml{nn_bc_surf}${}=0$ (surface TKE \emph{prescribed} from
    $\Phi_{oc}$; the default \nml{nn_bc_surf}${}=1$ adds $\Phi_{oc}$ as a \emph{flux} instead). In the released NEMO 4.2.3,
    \nml{ln_phioc} acts only with a coupled $\Phi_{oc}$ (\src{ZDF/zdftke.F90:412}).}

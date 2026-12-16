@@ -1,5 +1,5 @@
 \patchitem{W04}{the ECMWF bulk algorithm overwrites the wave Charnock parameter}
-  {\CONF{} (code logic)}
+  {Bug fix (code logic)}
   {The routine itself chooses the wave value for the roughness length, both in the first guess (\src{SBC/sbcblk_algo_ecmwf.F90:234-238})
    and in the iteration, just before the line that overwrites it (\src{:305-309}); the IFS roughness
    $z_0=\alpha_M\nu/u_*+\alpha_{ch}u_*^2/g$ uses the Charnock parameter $\alpha_{ch}$ from the wave model

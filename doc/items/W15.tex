@@ -1,5 +1,5 @@
 \patchitem{W15}{partly coupled Stokes drift: write outside the array of input fields}
-  {\CONF\ (code logic: array index 0)}
+  {Bug fix (code logic: array index 0)}
   {Code: an input field gets an index only if it is read from file, otherwise its index stays 0
    (\src{SBC/sbcwave.F90:481-498}); the array of input fields starts at index 1 (\src{SBC/sbcwave.F90:506}); the reads
    themselves check for index 0 (\src{SBC/sbcwave.F90:309-312}), the sign setting does not (\src{SBC/sbcwave.F90:515})}

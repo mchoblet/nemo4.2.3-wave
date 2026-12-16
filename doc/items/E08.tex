@@ -1,5 +1,5 @@
 \patchitem{E08}{Bernoulli head read from file}
-  {\CONF\ (code logic); new namelist entry \nml{sn_bhd}}
+  {Extension (code logic); new namelist entry \nml{sn_bhd}}
   {Code: the Bernoulli head $J$ is set only from the coupler (\src{SBC/sbccpl.F90:1428}); otherwise it keeps its initial
    value 0 (\src{SBC/sbcwave.F90:408}) and no check stops the run. $J$ is in m$^2$\,s$^{-2}$, $J\ge0$, and enters the
    momentum equation as $-\nabla J$ (W17; \src{DYN/dynspg.F90:153-154}); definition

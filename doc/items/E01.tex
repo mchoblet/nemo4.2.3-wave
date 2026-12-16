@@ -1,10 +1,10 @@
 \patchitem{E01}{wave-breaking energy flux read from file}
-  {\CONF\ (code logic); new namelist entry \nml{sn_phioc}}
+  {Extension (code logic); new namelist entry \nml{sn_phioc}}
   {Code: the energy flux $\Phi_{oc}$ is in W\,m$^{-2}$, positive into the ocean: the TKE routine sets negative values to 0 and
    divides by $\rho_0$ (\src{ZDF/zdftke.F90:417-418,424-425}), and the coupled field is copied unchanged
    (\src{SBC/sbccpl.F90:1418}). Surface TKE $e_1=\tfrac12(15.8\,\Phi_{oc}/\rho_0)^{2/3}$ \citep[Eq.~21]{breivik2015};
    flux condition \citep[Eq.~16]{couvelard2020}}
-  {\src{SBC/sbcwave.F90}, \src{ZDF/zdftke.F90} (also in MY\_SRC \src{ZDF/zdftke.F90}), \src{cfgs/SHARED/namelist_ref}}
+  {\src{SBC/sbcwave.F90}, \src{ZDF/zdftke.F90}, \src{cfgs/SHARED/namelist_ref}}
   {\nml{ln_phioc} (TKE flux from breaking waves) without a coupled wave model; TKE scheme only}
 
 \paragraph{Problem.} The energy that breaking waves pass to the ocean, $\Phi_{oc}$, sets the surface condition of the TKE

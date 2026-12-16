@@ -1,5 +1,5 @@
 \patchitem{E03}{Stokes drift shear in the turbulence production, with the Stokes drift read from file}
-  {\CONF\ (code logic: condition of the branch); new start-up check}
+  {Extension (code logic: condition of the branch); new start-up check}
   {Code: the Stokes shear is added only if the Stokes drift is coupled (\src{ZDF/zdfsh2.F90:66}), although the 3-D Stokes
    drift is computed whenever \nml{ln_sdw} is on, from file or from coupled fields (\src{SBC/sbcwave.F90:99-255},
    \src{SBC/sbccpl.F90:1355,1385}); production term $A_{vm}\,[\partial_z u\,(\partial_z u+\partial_z u_s)+\partial_z

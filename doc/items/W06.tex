@@ -1,11 +1,11 @@
 \patchitem{W06}{the wave fields are read only with bulk or ABL forcing}
-  {\CONF{} (code logic)}
+  {Bug fix (code logic)}
   {The wave initialisation runs for every type of surface forcing (\src{SBC/sbcmod.F90:349-350}) and accepts all of them
    (its only restriction concerns the wave drag coefficient with bulk formulae, \src{SBC/sbcwave.F90:387}); the wave stress
    correction is applied for every forcing type (\src{SBC/sbcmod.F90:454}); the manual sets no restriction
    (NEMO 4.2.0 manual, \citealp[Sect.~6.12]{madec2022}). The condition was widened by hand from bulk only (4.2.0) to
    bulk or ABL (4.2.3)}
-  {\src{SBC/sbcmod.F90} (also in MY\_SRC \src{METEO/sbcmod.F90})}
+  {\src{SBC/sbcmod.F90}}
   {Wave fields from files (\nml{ln_wave}) with surface forcing from flux files (\nml{ln_flx}), from user routines
    (\nml{ln_usr}) or from a coupled atmosphere (\nml{ln_cpl}). Runs with bulk formulae (\nml{ln_blk}) or the atmospheric
    boundary layer (\nml{ln_abl}) are unchanged.}
