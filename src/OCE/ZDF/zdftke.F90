@@ -376,6 +376,9 @@ CONTAINS
                 ! matter, as long as it is very small and so triggers the same logic below with the
                 ! inverse Prandtl number
                 zdiv = p_sh2(ji,jj,jk) + rn_bshear
+                ! M.C. W21: with the Stokes shear (ln_stshear) p_sh2 can be negative; Ri was then negative and gave the mixing of
+                ! M.C. W21: neutral water (inverse Prandtl number 1). No production: large Ri, as when p_sh2 tends to 0
+                IF( ln_stshear )   zdiv = MAX( p_sh2(ji,jj,jk), 0._wp ) + rn_bshear                               ! M.C. W21
                 IF (zdiv == 0.0_wp) THEN
                    zri = rn2b(ji,jj,jk) * p_avm(ji,jj,jk) / rn_bshear
                 ELSE

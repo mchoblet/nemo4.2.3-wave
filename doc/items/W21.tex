@@ -1,0 +1,18 @@
+\patchitem{W21}{negative shear production gives the mixing of neutral water in stable water}
+  {Bug fix (code logic)}
+  {The inverse Prandtl number, the ratio of heat to momentum mixing, falls from 1 to 0.1 as the Richardson number $Ri$ grows
+   (\src{ZDF/zdftke.F90:383}); $Ri$ is computed as the stratification times the viscosity, divided by the shear production of
+   turbulence (\src{:375-379}), which is assumed to be positive. The GLS scheme keeps the same quantity above a small
+   positive number (\src{ZDF/zdfgls.F90:811-812})}
+  {\src{ZDF/zdftke.F90}}
+  {TKE scheme with \nml{nn_pdl}${}=1$ (Prandtl number depends on $Ri$; the default) and \nml{ln_stshear} (Stokes drift shear in the
+   shear production), where the Stokes drift shear opposes the current shear and is the larger of the two}
+
+\paragraph{Problem.} With \nml{ln_stshear} the shear production is the product of the current shear and the sum of current and Stokes
+drift shear (\src{ZDF/zdfsh2.F90:68-72}), which is negative where waves run against the current with a stronger shear. $Ri$ is then
+negative in stable water, and heat is mixed as in neutral water: 8 to 10 times too strongly near the surface in a test of the
+TKE routines on one water column. This is probably rare.
+
+\paragraph{Fix.} With \nml{ln_stshear}, treat negative shear production as zero when $Ri$ is computed, which gives a large $Ri$. Results
+without \nml{ln_stshear} are unchanged.
+\input{generated/W21}
