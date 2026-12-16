@@ -403,7 +403,6 @@ CONTAINS
       REAL(wp) ::     zthscl        ! wd  tanh scale
       REAL(wp) ::     ztx, zty      ! M.C. E07: bulk stress at a T point (ln_taw)
       REAL(wp) ::     ztwox, ztwoy, ztawx, ztawy, zsu, zsv   ! M.C. E07: wave stresses at a T point, weights (ln_taw)
-      INTEGER  ::     ioff          ! M.C. E07: 1 = wave stresses at T points, average T(i), T(i+1); 0 = at U, V points, use as they are
       REAL(wp), DIMENSION(jpi,jpj) ::  zwdht, zwght  ! wd dep over wd limit, wgt
       REAL(wp), DIMENSION(jpi,jpj) ::  z2d           ! temporary array used for iom_put
 
@@ -503,7 +502,6 @@ CONTAINS
          ! M.C. E07: between T(j) and T(j+1), as in W02 (they were added without averaging); U, V fields are used as received.
          ! M.C. E07: taum keeps the bulk modulus (with gustiness) and gets the change of the modulus at T points (it was the
          ! M.C. E07: modulus of the averaged stress). nn_taw=1 replaces the stress by twox, twoy
-         ioff = 1   ;   IF( l_taw_uv )   ioff = 0                                                             ! M.C. E07
          DO_2D( 0, 0, 0, 0 )                                  ! taum first: it needs the bulk stress            ! M.C. E07
             ztx = 0.5_wp * ( utau(ji-1,jj) + utau(ji,jj) )                                                    ! M.C. E07
             zty = 0.5_wp * ( vtau(ji,jj-1) + vtau(ji,jj) )                                                    ! M.C. E07
@@ -526,19 +524,26 @@ CONTAINS
                taum(ji,jj) = SQRT( ztwox*ztwox + ztwoy*ztwoy )                                                ! M.C. E07
             ENDIF                                                                                             ! M.C. E07
          END_2D                                                                                               ! M.C. E07
-         IF( nn_taw == 0 ) THEN                               ! add the correction two - taw                   ! M.C. E07
-            DO_2D( 0, 0, 0, 0 )                                                                               ! M.C. E07
-               utau(ji,jj) = utau(ji,jj) + 0.5_wp * (  twox(ji,jj) - tawx(ji,jj)                       &      ! M.C. E07
-                  &                                  + twox(ji+ioff,jj) - tawx(ji+ioff,jj) ) * umask(ji,jj,1)    ! M.C. E07
-               vtau(ji,jj) = vtau(ji,jj) + 0.5_wp * (  twoy(ji,jj) - tawy(ji,jj)                       &      ! M.C. E07
-                  &                                  + twoy(ji,jj+ioff) - tawy(ji,jj+ioff) ) * vmask(ji,jj,1)    ! M.C. E07
-            END_2D                                                                                            ! M.C. E07
-         ELSE                                                 ! replace by the ocean-side stress two           ! M.C. E07
-            DO_2D( 0, 0, 0, 0 )                                                                               ! M.C. E07
-               utau(ji,jj) = 0.5_wp * ( twox(ji,jj) + twox(ji+ioff,jj) ) * umask(ji,jj,1)                     ! M.C. E07
-               vtau(ji,jj) = 0.5_wp * ( twoy(ji,jj) + twoy(ji,jj+ioff) ) * vmask(ji,jj,1)                     ! M.C. E07
-            END_2D                                                                                            ! M.C. E07
-         ENDIF                                                                                                ! M.C. E07
+         DO_2D( 0, 0, 0, 0 )                                  ! wave stresses at U(i), V(j)                           ! M.C. E07
+            IF( l_taw_uv ) THEN                               ! as received, at sea points                            ! M.C. E07
+               ztwox = twox(ji,jj)*umask(ji,jj,1)   ;   ztawx = tawx(ji,jj)*umask(ji,jj,1)                            ! M.C. E07
+               ztwoy = twoy(ji,jj)*vmask(ji,jj,1)   ;   ztawy = tawy(ji,jj)*vmask(ji,jj,1)                            ! M.C. E07
+            ELSE                                              ! average over sea T points only, as in W02                  ! M.C. E07
+               zsu   = 1._wp / MAX( 1._wp, tmask(ji,jj,1) + tmask(ji+1,jj,1) )                                        ! M.C. E07
+               zsv   = 1._wp / MAX( 1._wp, tmask(ji,jj,1) + tmask(ji,jj+1,1) )                                        ! M.C. E07
+               ztwox = zsu * ( twox(ji,jj)*tmask(ji,jj,1) + twox(ji+1,jj)*tmask(ji+1,jj,1) )                          ! M.C. E07
+               ztawx = zsu * ( tawx(ji,jj)*tmask(ji,jj,1) + tawx(ji+1,jj)*tmask(ji+1,jj,1) )                          ! M.C. E07
+               ztwoy = zsv * ( twoy(ji,jj)*tmask(ji,jj,1) + twoy(ji,jj+1)*tmask(ji,jj+1,1) )                          ! M.C. E07
+               ztawy = zsv * ( tawy(ji,jj)*tmask(ji,jj,1) + tawy(ji,jj+1)*tmask(ji,jj+1,1) )                          ! M.C. E07
+            ENDIF                                                                                                     ! M.C. E07
+            IF( nn_taw == 0 ) THEN                            ! add the correction two - taw                          ! M.C. E07
+               utau(ji,jj) = utau(ji,jj) + ( ztwox - ztawx )                                                          ! M.C. E07
+               vtau(ji,jj) = vtau(ji,jj) + ( ztwoy - ztawy )                                                          ! M.C. E07
+            ELSE                                              ! replace by the ocean-side stress two                  ! M.C. E07
+               utau(ji,jj) = ztwox                                                                                    ! M.C. E07
+               vtau(ji,jj) = ztwoy                                                                                    ! M.C. E07
+            ENDIF                                                                                                     ! M.C. E07
+         END_2D                                                                                                       ! M.C. E07
          CALL lbc_lnk( 'sbcwave', utau, 'U', -1._wp )
          CALL lbc_lnk( 'sbcwave', vtau, 'V', -1._wp )
          !
