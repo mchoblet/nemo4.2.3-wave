@@ -253,6 +253,9 @@ CONTAINS
             pjl = jk                                            ! or regional sea-bed depth 
          ENDIF
       END DO
+      ! M.C. O01: the loop sees only the local subdomain; take the deepest level over all MPI processes,
+      ! M.C. O01: otherwise the result depends on the domain decomposition (forge #372)
+      CALL mpp_max( 'trc_oce_ext_lev', pjl )                    ! M.C. O01
       !
    END FUNCTION trc_oce_ext_lev
 

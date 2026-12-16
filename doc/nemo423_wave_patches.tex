@@ -11,12 +11,13 @@
 NEMO can take wave information either from a coupled wave model (OASIS) or, in forced mode, from files.
 This document describes the changes made to the wave interface of NEMO 4.2.3, with runs forced by wave
 fields from files in mind. Part~I fixes bugs. Part~II lets options that so far worked only in coupled mode read
-their field from a file, as the other wave options already do.
+their field from a file, as the other wave options already do. Part~III fixes bugs outside the wave interface.
 
 \paragraph{Baseline.} NEMO 4.2.3 as released (tag \texttt{4.2.3}, commit \texttt{2bc5a95a} of
 \url{https://forge.nemo-ocean.eu/nemo/nemo.git}). Every change is one commit in the repository
 \texttt{nemo4.2.3-wave}, and \texttt{tools/upstream\_patch.sh} writes it as a patch against that tag.
-Items are numbered in the order they were made: W01, W02, \dots{} for bug fixes and E01, E02, \dots{} for extensions.
+Items are numbered in the order they were made: W01, W02, \dots{} for bug fixes, E01, E02, \dots{} for extensions and
+O01, O02, \dots{} for other fixes.
 Every modified Fortran line carries the comment \texttt{!~M.C.~W01} (or the ID of its item).
 
 \paragraph{How to read the code boxes.} Each box shows one place in one file: NEMO 4.2.3 on the left, the patched code
@@ -59,6 +60,9 @@ tested in model runs, and statements about the size of an effect are marked as n
 \input{items/E06}
 \input{items/E07}
 \input{items/E08}
+
+\part{Other fixes}\label{part:other}
+\input{items/O01}
 
 \appendix
 \section{Items not applied}\label{app:deferred}

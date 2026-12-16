@@ -91,10 +91,11 @@ Each item is one commit whose message starts with its ID; find it with `git log 
 | E07 | Wave stress vectors (`ln_taw`) read from file, averaged onto velocity points, added or replacing the stress (`nn_taw`) | SBC/sbcwave, sbcmod |
 | E08 | Bernoulli head read from file (`sn_bhd`) | SBC/sbcwave |
 
-**Part III: other fixes** (planned). Fixes outside the wave interface. The first will be the reproducibility of runs with
-solar penetration (`ln_traqsr`), whose results depend on the number of MPI processes and on restarts
-([NEMO forum topic 756](https://nemo-ocean.discourse.group/t/756),
-[forge issue #372](https://forge.nemo-ocean.eu/nemo/nemo/-/issues/372)).
+**Part III: other fixes** (bugs outside the wave interface)
+
+| ID | Change | Files |
+|---|---|---|
+| O01 | Solar penetration (`ln_traqsr`): the level below which the light is ignored is the same on all MPI processes; before, results depended on the domain decomposition ([NEMO forum topic 756](https://nemo-ocean.discourse.group/t/756), [forge issue #372](https://forge.nemo-ocean.eu/nemo/nemo/-/issues/372)) | trc_oce |
 
 ## Using it
 - **Build this tree** with makenemo, as any NEMO 4.2.3 configuration.

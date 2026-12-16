@@ -1,0 +1,27 @@
+\patchitem{O01}{Solar penetration: results depend on the MPI domain decomposition}
+  {Bug fix (code logic)}
+  {Code: the extinction level is searched with \nml{MAXVAL} over the arrays of the local subdomain
+   (\src{trc_oce.F90:248-255}; horizontal array sizes are those of the subdomain, \src{par_oce.F90:58,86}) and never
+   combined over the MPI processes; reported on the
+   \href{https://nemo-ocean.discourse.group/t/756}{NEMO forum, topic 756}, fix from the NEMO team
+   (\href{https://forge.nemo-ocean.eu/nemo/nemo/-/issues/372}{NEMO forge issue \#372}), already in NEMO 5
+   (\src{TRA/traqsr.F90:1206} of NEMO 5.0.2)}
+  {\src{trc_oce.F90}}
+  {Penetrating solar radiation (\nml{ln_traqsr}) with the 2-band, RGB or bio-model light, run on more than one MPI
+   process, when the depth of a model level varies between columns (terrain-following or partial bottom cells);
+   also the light of the TOP optical model (\src{../TOP/trcopt.F90:332})}
+
+\paragraph{Problem.} Penetrating solar radiation heats only the levels above an extinction level, chosen at start-up
+as the shallowest level that reaches below the extinction depth (light below $10^{-15}$\,W\,m$^{-2}$) in at least one
+column (\src{trc_oce.F90:248-255}; heating set to zero below, \src{TRA/traqsr.F90:164,260,270,281}). Each MPI process
+searches only its own subdomain, so where level depths vary between columns the level differs between subdomains.
+With terrain-following levels, a subdomain with one deep column cuts off the light in its shelf columns a few tens of
+metres down, while a shelf-only subdomain keeps it to the sea bed; with partial bottom cells only the bottom level
+changes. Results thus depend on the MPI decomposition. Reported by Robert Hartmann on the NEMO forum.
+
+\paragraph{Fix.} After the search, the deepest extinction level over all MPI processes is taken, as the NEMO team
+proposed (forge issue \#372) and as NEMO 5 does. The reduction sits inside the function, not after its three calls in
+\src{TRA/traqsr.F90} (lines 401, 425, 435, where the forum reply places it), so that the TOP optical model, which calls
+the same function, is fixed too. A deeper level only adds levels where the light is negligible; with a shelf anywhere
+in a terrain-following domain it becomes the deepest model level. Runs on a single process are unchanged.
+\input{generated/O01}
