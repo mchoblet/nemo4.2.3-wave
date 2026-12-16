@@ -89,7 +89,7 @@ Each item is one commit whose message starts with its ID; find it with `git log 
 | E04 | Wave drag coefficient with the bulk formulae: the run stops only for algorithms that ignore it | SBC/sbcblk, sbcmod, sbcwave |
 | E05 | Wave Charnock parameter read from file (`sn_charn`) | SBC/sbcwave, sbcblk, sbcmod |
 | E06 | COARE 3.6 bulk uses the wave Charnock parameter | SBC/sbcblk_algo_coare3p6, sbcblk, sbcmod |
-| E07 | Wave stress vectors (`ln_taw`) read from file, averaged onto velocity points, added or replacing the stress (`nn_taw`) | SBC/sbcwave, sbcmod |
+| E07 | Wave stress vectors (`ln_taw`) read from file; averaged onto velocity points unless the coupler delivers them there; added to or replacing the stress (`nn_taw`) | SBC/sbcwave, sbcmod, sbccpl |
 | E08 | Bernoulli head read from file (`sn_bhd`) | SBC/sbcwave |
 
 **Part III: other fixes** (bugs outside the wave interface)

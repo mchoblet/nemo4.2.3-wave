@@ -102,9 +102,6 @@ Stokes drift (\src{../TOP/TRP/trcadv.F90:92-99}); online, passive tracers are ad
 vertical Stokes velocity (not an input: computed from the divergence of the horizontal Stokes drift,
 \src{SBC/sbcwave.F90:220-235}; it enters tracer advection, \src{TRA/traadv.F90:127}) is set to zero outside the domain
 (\src{SBC/sbcwave.F90:238-239}), not the horizontal one.
-\item \textbf{Grid of the coupled wave stresses.} With \nml{ln_taw} the wave-supported and wave-to-ocean stresses, received at
-T points, are subtracted from the stress at U and V points without interpolation (\src{SBC/sbcmod.F90:464-466}); this is
-right only if the coupler delivers them on the U and V grids.
 \item \textbf{Wave-induced mixing (Qiao).} The added diffusivity
 $B_v=\tfrac{1}{2\sqrt2}H_s\,|\boldsymbol{u}_{s0}|\,e^{3kz}$ (\src{ZDF/zdfswm.F90:65-67}) combines a monochromatic formula
 with the surface Stokes drift of the full spectrum and a mean wavenumber, which likely overestimates it near the surface.

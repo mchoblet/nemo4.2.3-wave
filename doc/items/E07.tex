@@ -1,20 +1,23 @@
 \patchitem{E07}{wave stress vectors (\texttt{ln\_taw}): read from file, on the right points, add or replace}
   {Extension (code logic); new namelist entries \nml{nn_taw}, \nml{sn_twox}, \nml{sn_twoy}, \nml{sn_tawx}, \nml{sn_tawy}}
   {Code: the run stops with \nml{ln_taw} unless the fields are coupled (\src{SBC/sbcwave.F90:440-443}); the coupled fields
-   are declared on T points (\src{SBC/sbccpl.F90:394}) and copied unchanged (\src{:1406-1413}), but added to the U and
-   V point stresses without averaging (\src{SBC/sbcmod.F90:465-466}); U(i) lies between T(i) and T(i+1)
+   are declared on T points (\src{SBC/sbccpl.F90:394}), copied unchanged (\src{:1406-1413}) and added to the U and
+   V point stresses without averaging (\src{SBC/sbcmod.F90:465-466}), while the manual asks for them on the U and V grids
+   (NEMO 4.2.0 manual, \citealp[Sect.~6.12.7]{madec2022}), as does the reference namelist
+   (\src{cfgs/SHARED/namelist_ref:392}); U(i) lies between T(i) and T(i+1)
    (\src{DOM/dommsk.F90:152-153}). The ocean-side stress is
    $\boldsymbol\tau_{oc}=\boldsymbol\tau_a-\boldsymbol\tau_{aw}+\boldsymbol\tau_{wo}$
    \citep[Eq.~23]{couvelard2020}}
-  {\src{SBC/sbcwave.F90}, \src{SBC/sbcmod.F90}, \src{cfgs/SHARED/namelist_ref}}
+  {\src{SBC/sbcwave.F90}, \src{SBC/sbcmod.F90}, \src{SBC/sbccpl.F90}, \src{cfgs/SHARED/namelist_ref}}
   {\nml{ln_taw} (wind stress modified by the wave stress vectors $\boldsymbol\tau_{aw}$, wind to waves, and
    $\boldsymbol\tau_{wo}$, waves to ocean)}
 
 \paragraph{Problem.} Of the wind stress $\boldsymbol\tau_a$, the waves take up $\boldsymbol\tau_{aw}$ and pass
 $\boldsymbol\tau_{wo}$ on to the ocean; the ocean feels $\boldsymbol\tau_a-\boldsymbol\tau_{aw}+\boldsymbol\tau_{wo}$.
 NEMO adds the difference $\boldsymbol\tau_{wo}-\boldsymbol\tau_{aw}$ to the stress of its bulk formulae. In the released
-NEMO 4.2.3 this acts only with coupled fields. The fields are T-point values but are added at U and V points, half a cell
-off. The stress modulus, which sets the surface TKE, is then recomputed from the averaged U and V stresses
+NEMO 4.2.3 this acts only with coupled fields. They are added at U and V points as received, which is right if the coupler
+delivers them there, as the manual asks, but half a cell off if it delivers them at T points; the grid named in the coupling
+namelist (\nml{sn_rcv_taw}) is not used, so nothing tells the two cases apart. The stress modulus, which sets the surface TKE, is then recomputed from the averaged U and V stresses
 (\src{:470-472}), so it changes even where the wave correction is zero. With \nml{ln_tauoc} also on, \nml{ln_taw} is
 skipped without a message (\src{:450,464}). Moreover, the WAM wave model (also ECWAM at ECMWF) computes the ocean-side
 stress in one step, $\boldsymbol\tau_{oc}=\boldsymbol\tau_a^W-\rho_w g\iint (k/\omega)\,(S_{in}+S_{ds})\,
@@ -29,11 +32,20 @@ and whether sending both pairs doubles the stress, was asked on the NEMO forum a
 \paragraph{Fix.} New namelist entries read the four fields from file (N\,m$^{-2}$, eastward and northward, at T points,
 masked on land). Only the difference counts, so WAM's pair $(\boldsymbol\tau_a^W,\boldsymbol\tau_{oc})$ may be
 given as $(\boldsymbol\tau_{aw},\boldsymbol\tau_{wo})$, read from WAM output or received from a coupled WAM: the
-correction is then $\boldsymbol\tau_{oc}-\boldsymbol\tau_a^W$, the wave effect at WAM's wind. The fields are averaged onto U and V points, as in W02. The modulus keeps its bulk
-value and gets the change of the modulus at T points. A new switch \nml{nn_taw} selects the use: 0 (default) adds the
+correction is then $\boldsymbol\tau_{oc}-\boldsymbol\tau_a^W$, the wave effect at WAM's wind. Fields at T points, i.e.\ from file or coupled with the grid \nml{'T'} in \nml{sn_rcv_taw}, are averaged onto U and V points,
+as in W02; coupled fields with the grid \nml{'U,V'} (the default) are used as received, and any other grid name stops the
+run. The modulus keeps its bulk
+value and gets the change of the modulus at T points; for fields on the U and V grids this uses their mean over the sea U (V)
+points of the cell. A new switch \nml{nn_taw} selects the use: 0 (default) adds the
 correction as designed; 1 replaces NEMO's stress by $\boldsymbol\tau_{wo}$ read as WAM's $\boldsymbol\tau_{oc}$ (the
 air-side fields are not read), with the modulus $|\boldsymbol\tau_{oc}|$, which makes the replacement used in NEMO--WAM
 coupling an option. With \nml{nn_taw}${}=1$ the drag is WAM's,
 and what NEMO's bulk formulae add (relative wind, sea ice) is lost for the momentum flux, while the heat fluxes still come
 from the bulk formulae. The run stops if \nml{ln_tauoc} and \nml{ln_taw} are both on.
+On a rotated grid each vector read from file needs its own name in the namelist column for rotation, e.g.\ \nml{'U1'},
+\nml{'V1'} for $\boldsymbol\tau_{wo}$ and \nml{'U2'}, \nml{'V2'} for $\boldsymbol\tau_{aw}$: NEMO finds the partner of a
+component by this name (\src{SBC/fldread.F90:718-724}), so one name for both would mix the two vectors.
+The boxes labelled ``after E07'' are a follow-up commit (\nml{E07 follow-up}), which added the choice of the grid; before it, fields
+received on the U and V grids were averaged as well.
 \input{generated/E07}
+\input{generated/E07fu}

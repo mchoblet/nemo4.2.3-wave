@@ -373,6 +373,7 @@ CONTAINS
          WRITE(numout,*)' Transport associated to Stokes drift grid v = ', TRIM(sn_rcv_tvsd%cldes ), ' (', TRIM(sn_rcv_tvsd%clcat ), ')'
          WRITE(numout,*)'      Bernouilli pressure head        = ', TRIM(sn_rcv_bhd%cldes   ), ' (', TRIM(sn_rcv_bhd%clcat  ), ')'
          WRITE(numout,*)'Wave to ocean momentum flux and Net wave-supported stress = ', TRIM(sn_rcv_taw%cldes ), ' (', TRIM(sn_rcv_taw%clcat ), ')'
+         WRITE(numout,*)'                      - mesh          = ', sn_rcv_taw%clvgrd   ! M.C. E07
          WRITE(numout,*)'      Surface current to waves        = ', TRIM(sn_snd_crtw%cldes  ), ' (', TRIM(sn_snd_crtw%clcat  ), ')'
          WRITE(numout,*)'                      - referential   = ', sn_snd_crtw%clvref
          WRITE(numout,*)'                      - orientation   = ', sn_snd_crtw%clvor
@@ -713,6 +714,14 @@ CONTAINS
          srcv(jpr_tawx)%laction = .TRUE.
          srcv(jpr_tawy)%laction = .TRUE.
          cpl_taw = .TRUE.
+         ! M.C. E07: grid of the received stresses (it was ignored): 'U,V' is used as received, 'T' is averaged onto U, V (sbcmod)
+         SELECT CASE( TRIM( sn_rcv_taw%clvgrd ) )                                                        ! M.C. E07
+         CASE( 'T'   )   ;   l_taw_uv = .FALSE.                                                          ! M.C. E07
+         CASE( 'U,V' )   ;   l_taw_uv = .TRUE.                                                           ! M.C. E07
+            srcv(jpr_twox)%clgrid = 'U'   ;   srcv(jpr_twoy)%clgrid = 'V'                                ! M.C. E07
+            srcv(jpr_tawx)%clgrid = 'U'   ;   srcv(jpr_tawy)%clgrid = 'V'                                ! M.C. E07
+         CASE DEFAULT   ;   CALL ctl_stop( 'sbc_cpl_init: sn_rcv_taw%clvgrd must be ''T'' or ''U,V''' )   ! M.C. E07
+         END SELECT                                                                                      ! M.C. E07
       ENDIF
       !
       !                                                      ! ------------------------------- !

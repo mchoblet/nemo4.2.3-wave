@@ -48,6 +48,7 @@ MODULE sbcwave
    LOGICAL, PUBLIC ::   cpl_wdrag         = .FALSE.
    LOGICAL, PUBLIC ::   cpl_charn         = .FALSE.
    LOGICAL, PUBLIC ::   cpl_taw           = .FALSE.
+   LOGICAL, PUBLIC ::   l_taw_uv          = .FALSE.   ! M.C. E07: =T if twox, tawx (twoy, tawy) are at U (V) points, =F at T points
    LOGICAL, PUBLIC ::   cpl_bhd           = .FALSE.
    LOGICAL, PUBLIC ::   cpl_tusd          = .FALSE.
    LOGICAL, PUBLIC ::   cpl_tvsd          = .FALSE.
