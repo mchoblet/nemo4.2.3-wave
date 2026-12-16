@@ -67,14 +67,8 @@ CONTAINS
          IF( dyn3d_only )   ll_dyn2d = .false.
       ENDIF
       !
-      IF ( l_trddyn ) THEN
-         IF ( ll_dyn3d ) THEN
-             ALLOCATE( zbdytrdu(jpi,jpj,jpk), zbdytrdv(jpi,jpj,jpk) )
-             zbdytrdu(:,:,:) = 0._wp
-             zbdytrdv(:,:,:) = 0._wp
-         ENDIF
-      ENDIF
-      !
+      ! M.C. O02: removed a first ALLOCATE of zbdytrdu, zbdytrdv (set to 0): the arrays are allocated again below,
+      ! M.C. O02: so any run with dynamics trends (l_trddyn) and an open boundary stopped at the first time step
       ll_orlanski = .false.
       DO ib_bdy = 1, nb_bdy
          IF ( cn_dyn2d(ib_bdy) == 'orlanski' .OR. cn_dyn2d(ib_bdy) == 'orlanski_npo' &

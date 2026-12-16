@@ -1,0 +1,19 @@
+\patchitem{O02}{Open boundaries with momentum trend diagnostics: the run stops at the first time step}
+  {Bug fix (code logic)}
+  {Code: \src{BDY/bdydyn.F90:70-76} and \src{:84-88} both allocate the same two arrays when \nml{l_trddyn} is set; they are
+   deallocated once, at \src{:146}}
+  {\src{BDY/bdydyn.F90}}
+  {Open boundaries (\nml{ln_bdy}) with any momentum trend diagnostic (\nml{ln_dyn_trd}, \nml{ln_KE_trd}, \nml{ln_dyn_mxl},
+   \nml{ln_vor_trd} or \nml{ln_glo_trd}, \src{TRD/trdini.F90:79-80})}
+
+\paragraph{Problem.} With momentum trends switched on, \src{bdy_dyn} allocates the arrays for the open boundary trend
+twice: first set to zero (\src{BDY/bdydyn.F90:70-76}), then a few lines later set to the velocity before the boundary
+conditions (\src{:84-88}). The second \src{ALLOCATE} of an allocated array is an error, so the run stops at the first
+time step (\texttt{Attempting to allocate already allocated variable}).
+
+\paragraph{Fix.} The first allocation is removed. The second one sets the arrays as the trend computation needs them
+(\src{:143-144}), so nothing else changes. Checked in a regional configuration with open boundaries: without trend
+diagnostics the run is bit-identical to one without this fix; with them it now runs to the end. It then differs from a run
+without trends in the last digits. This is due to the design of the trend diagnostics: some momentum terms are added in
+separate steps, e.g.\ planetary and relative vorticity (\src{DYN/dynvor.F90:125-158}, one step otherwise, \src{:159-163}).
+\input{generated/O02}

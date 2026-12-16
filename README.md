@@ -100,6 +100,7 @@ Each item is one commit whose message starts with its ID; find it with `git log 
 | ID | Change | Files |
 |---|---|---|
 | O01 | Solar penetration (`ln_traqsr`): the level below which the light is ignored is deep enough in every sea column and the same on all MPI processes; before, results depended on the domain decomposition, and with terrain-following levels the light could be cut off on the shelf ([NEMO forum topic 756](https://nemo-ocean.discourse.group/t/756), [forge issue #372](https://forge.nemo-ocean.eu/nemo/nemo/-/issues/372)) | trc_oce |
+| O02 | Open boundaries with momentum trend diagnostics (`ln_dyn_trd` and others): the boundary trend arrays were allocated twice, so the run stopped at the first time step | BDY/bdydyn |
 
 ## Using it
 - **Build this tree** with makenemo, as any NEMO 4.2.3 configuration.
