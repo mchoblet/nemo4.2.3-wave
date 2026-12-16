@@ -3,7 +3,8 @@
   {Code: with \nml{ln_breivikFV_2016} and a coupled Stokes transport, the 3-D Stokes drift is computed from the received
    transport (\src{SBC/sbcwave.F90:145-146,152}); in the routine that receives the coupled fields, that computation is
    called (\src{SBC/sbccpl.F90:1385}) before the transport is copied from the coupler (\src{SBC/sbccpl.F90:1428,1433}).
-   The transport arrays are allocated without an initial value (\src{SBC/sbcwave.F90:398})}
+   Both happen at every time step (\src{SBC/sbcmod.F90:433,444}); the transport arrays start at 0
+   (\src{SBC/sbcwave.F90:406-407}) and are not in the restart file}
   {\src{SBC/sbccpl.F90}}
   {Coupled wave model (OASIS) sending the Stokes transport (\nml{sn_rcv_tusd}, \nml{sn_rcv_tvsd}), with
    \nml{ln_sdw} (3-D Stokes drift) and \nml{ln_breivikFV_2016} (Stokes drift profile of \citealp{breivik2016})}
@@ -12,9 +13,10 @@
 Stokes drift $\boldsymbol{u}_{s0}$ and the depth-integrated Stokes transport $\boldsymbol{T}_s$, with wavenumber
 $k=|\boldsymbol{u}_{s0}|/(6|\boldsymbol{T}_s|)$ (\citealp[Eq.~23 with $\beta=1$, p.~51]{breivik2016}; \src{SBC/sbcwave.F90:152}). When a wave model sends $\boldsymbol{T}_s$, NEMO
 copies the newly received surface drift, computes the profile, and only then copies the newly received transport. Each
-time new wave fields arrive, the profile therefore combines the new surface drift with the previous transport, until
-the next surface-forcing step recomputes it. At the
-first time step the previous transport has never been set, so the profile is computed from undefined values.
+time new wave fields arrive, the profile therefore combines the new surface drift with the previous transport, for one
+time step. At the first time step of every run, also after a restart, the previous transport is still 0. The code then
+uses its lower bound of $10^{-7}$\,m$^2$\,s$^{-1}$ (\src{SBC/sbcwave.F90:152}), so there is practically no Stokes drift
+during that step.
 
 \paragraph{Fix.} Copy the Stokes transport from the coupler before the Stokes drift profile is computed, together with the
 other wave fields it uses.

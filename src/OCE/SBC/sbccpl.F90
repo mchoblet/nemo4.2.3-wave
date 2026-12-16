@@ -1380,7 +1380,7 @@ CONTAINS
          IF( srcv(jpr_wnum)%laction .AND. ln_zdfswm ) wnum(:,:) = frcv(jpr_wnum)%z3(:,:,1)
 
          ! M.C. W14: Stokes transport, received before the call to sbc_stokes below, which uses it (ln_breivikFV_2016);
-         ! M.C. W14: it was copied after the call, so sbc_stokes used the previous value (undefined at the first step)
+         ! M.C. W14: it was copied after the call, so sbc_stokes used the value of the previous time step (0 at the first step)
          IF( srcv(jpr_tusd)%laction .AND. ln_breivikFV_2016 )   tusd(:,:) = frcv(jpr_tusd)%z3(:,:,1)   ! M.C. W14
          IF( srcv(jpr_tvsd)%laction .AND. ln_breivikFV_2016 )   tvsd(:,:) = frcv(jpr_tvsd)%z3(:,:,1)   ! M.C. W14
 
